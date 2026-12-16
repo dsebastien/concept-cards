@@ -1,3 +1,15 @@
+## [12.20.0](https://github.com/dsebastien/concept-cards/compare/12.19.2...12.20.0) (2026-12-16)
+
+### Features
+
+* **ui:** mark explored concept cards with a left accent and a tint ([90ee640](https://github.com/dsebastien/concept-cards/commit/90ee640f809ce4d7dca13ad23dc268c6d27661b5)), closes [#72](https://github.com/dsebastien/concept-cards/issues/72)
+* **ui:** use the width of large desktops ([d72c411](https://github.com/dsebastien/concept-cards/commit/d72c411b2dfcb3560559337cc5dde4a5bb255419)), closes [#59](https://github.com/dsebastien/concept-cards/issues/59)
+
+### Bug Fixes
+
+* **ui:** measure palette rows and keep the selected row rendered ([fdc05f0](https://github.com/dsebastien/concept-cards/commit/fdc05f01428421fe546300554f1f8b68e5bd38a9))
+* **ui:** run the palette selection on Enter outside other controls ([7470915](https://github.com/dsebastien/concept-cards/commit/74709158cc363db3855a2625371273984cde7e49))
+* **ui:** say the explored state to screen readers and on hover ([4a650e7](https://github.com/dsebastien/concept-cards/commit/4a650e743d22fd653610186b7c48444dd94f7790))
 ## [12.19.2](https://github.com/dsebastien/concept-cards/compare/12.19.1...12.19.2) (2026-12-16)
 
 ### Bug Fixes
