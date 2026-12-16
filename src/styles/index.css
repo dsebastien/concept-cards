@@ -158,6 +158,12 @@ a {
     background-color: var(--theme-explored-bg);
 }
 
+/* This rule is outside the Tailwind layers, so the hover border utility of the card
+   cannot apply: give explored cards their own hover border, and keep the left accent */
+.card-explored:hover {
+    border-color: var(--theme-success-muted);
+}
+
 .text-explored-label {
     color: var(--theme-explored-label);
 }
