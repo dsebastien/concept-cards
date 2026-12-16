@@ -1,3 +1,8 @@
+## [12.19.2](https://github.com/dsebastien/concept-cards/compare/12.19.1...12.19.2) (2026-12-16)
+
+### Bug Fixes
+
+* **build:** bundle the production build of React ([2c238de](https://github.com/dsebastien/concept-cards/commit/2c238ded10c1dcd8b5b3deb505dbbf6118471a31))
 ## [12.19.1](https://github.com/dsebastien/concept-cards/compare/12.19.0...12.19.1) (2026-12-16)
 
 ### Bug Fixes
