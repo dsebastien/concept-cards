@@ -11,7 +11,7 @@
  * Output: Prints the suggested next version to stdout
  */
 
-import { execSync } from 'child_process'
+import { execFileSync } from 'child_process'
 
 type BumpType = 'major' | 'minor' | 'patch' | 'none'
 
@@ -24,8 +24,10 @@ interface VersionInfo {
 
 function getLatestTag(): string | null {
     try {
-        const tag = execSync('git describe --tags --abbrev=0 2>/dev/null', {
-            encoding: 'utf-8'
+        // No shell: the same call works on Windows and on Linux
+        const tag = execFileSync('git', ['describe', '--tags', '--abbrev=0'], {
+            encoding: 'utf-8',
+            stdio: ['ignore', 'pipe', 'ignore']
         }).trim()
         return tag || null
     } catch {
@@ -36,8 +38,9 @@ function getLatestTag(): string | null {
 function getCommitsSinceTag(tag: string | null): string[] {
     try {
         const range = tag ? `${tag}..HEAD` : 'HEAD'
-        const output = execSync(`git log ${range} --pretty=format:"%s" 2>/dev/null`, {
-            encoding: 'utf-8'
+        const output = execFileSync('git', ['log', range, '--pretty=format:%s'], {
+            encoding: 'utf-8',
+            stdio: ['ignore', 'pipe', 'ignore']
         })
         return output
             .split('\n')

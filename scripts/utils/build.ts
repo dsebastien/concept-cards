@@ -83,7 +83,8 @@ console.log('✅ HTML processed\n')
 // Step 4: Copy public directory
 if (fs.existsSync(PUBLIC_DIR)) {
     console.log('📁 Copying public directory...')
-    await $`cp -r ${PUBLIC_DIR}/* ${DIST_DIR}/`
+    // Node copy, not `cp`: the Bun shell has no `cp -r` on Windows
+    fs.cpSync(PUBLIC_DIR, DIST_DIR, { recursive: true })
     console.log('✅ Public files copied\n')
 }
 

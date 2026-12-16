@@ -7,11 +7,12 @@
  * - dateModified: Date of the most recent commit that modified the file
  *
  * For files not yet in git, uses today's date for both fields.
+ * When the git history cannot be read, the script changes no file and fails.
  *
  * Optimized: Fetches all git history in batch queries instead of per-file.
  */
 
-import { execSync } from 'child_process'
+import { execFileSync } from 'child_process'
 import { readdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
@@ -28,7 +29,7 @@ interface FileDates {
 /**
  * Batch fetch all git dates for concept files in minimal git commands
  */
-function batchGetGitDates(files: string[]): Map<string, FileDates> {
+function batchGetGitDates(files: string[]): Map<string, FileDates> | null {
     const result = new Map<string, FileDates>()
 
     // Initialize all files with null dates
@@ -39,8 +40,17 @@ function batchGetGitDates(files: string[]): Map<string, FileDates> {
     try {
         // Get all commits with dates and affected files in chronological order (oldest first)
         // Using %x00 as record separator and %x01 as field separator for safe parsing
-        const gitLog = execSync(
-            `git log --reverse --format='%x00%aI' --name-only -- 'src/data/concepts/*.json'`,
+        // No shell: the arguments reach git as they are, on Windows and on Linux
+        const gitLog = execFileSync(
+            'git',
+            [
+                'log',
+                '--reverse',
+                '--format=%x00%aI',
+                '--name-only',
+                '--',
+                'src/data/concepts/*.json'
+            ],
             { encoding: 'utf-8', cwd: projectRoot, maxBuffer: 50 * 1024 * 1024 }
         )
 
@@ -49,7 +59,7 @@ function batchGetGitDates(files: string[]): Map<string, FileDates> {
         const records = gitLog.split('\0').filter((r) => r.trim())
 
         for (const record of records) {
-            const lines = record.trim().split('\n')
+            const lines = record.trim().split(/\r?\n/)
             if (lines.length < 2) continue
 
             const dateStr = lines[0].split('T')[0] // Extract YYYY-MM-DD
@@ -71,7 +81,8 @@ function batchGetGitDates(files: string[]): Map<string, FileDates> {
             }
         }
     } catch (error) {
-        console.error('Warning: Could not fetch git history:', error)
+        console.error('Error: could not read the git history:', error)
+        return null
     }
 
     return result
@@ -149,6 +160,11 @@ const conceptFiles = readdirSync(conceptsDir).filter((f) => f.endsWith('.json'))
 console.log(`Fetching git history for ${conceptFiles.length} concept files...`)
 const startTime = performance.now()
 const allGitDates = batchGetGitDates(conceptFiles)
+if (!allGitDates) {
+    // Without the history, every file would get today's date: change nothing
+    console.error('No concept file was changed.')
+    process.exit(1)
+}
 const gitFetchTime = performance.now() - startTime
 console.log(`Git history fetched in ${gitFetchTime.toFixed(0)}ms\n`)
 
