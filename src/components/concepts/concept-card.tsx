@@ -42,7 +42,8 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                     className={cn(
                         'bg-background/50 border-primary/10 hover:border-secondary/50 group relative flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition-all duration-200 hover:shadow-lg hover:shadow-black/10',
                         concept.featured && 'ring-secondary/30 ring-1',
-                        isExplored && 'border-success bg-success-subtle'
+                        // The accent border is 3px wider: the padding gives them back
+                        isExplored && 'card-explored pl-[13px]'
                     )}
                     onClick={handleCardClick}
                     onKeyDown={handleKeyDown}
@@ -51,14 +52,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                     aria-label={`View details for ${concept.name}`}
                 >
                     {/* Icon */}
-                    <div
-                        className={cn(
-                            'relative flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-colors',
-                            isExplored
-                                ? 'bg-success bg-success-hover'
-                                : 'bg-primary/10 group-hover:bg-primary/20'
-                        )}
-                    >
+                    <div className='bg-primary/10 group-hover:bg-primary/20 relative flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-colors'>
                         <ConceptIcon icon={concept.icon} category={concept.category} size='md' />
                         {isExplored && (
                             <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-4 w-4' />
@@ -75,7 +69,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                                 <FaStar className='text-secondary h-3 w-3 shrink-0' />
                             )}
                             {isExplored && (
-                                <span className='bg-success text-success hidden shrink-0 rounded-full px-2 py-0.5 text-xs sm:inline'>
+                                <span className='text-explored-label hidden shrink-0 text-xs font-semibold sm:inline'>
                                     Explored
                                 </span>
                             )}
@@ -86,7 +80,13 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                                 {concept.category}
                             </button>
                         </div>
-                        <p className='text-primary/60 mt-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap'>
+                        <p
+                            className={cn(
+                                'mt-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap',
+                                // Stronger text on the tint keeps the contrast above 4.5:1
+                                isExplored ? 'text-primary/70' : 'text-primary/60'
+                            )}
+                        >
                             {concept.summary}
                         </p>
                     </div>
@@ -125,7 +125,8 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                     'h-[192px] sm:h-[224px] md:h-[256px]',
                     'overflow-hidden', // Strictly enforce height - no overflow
                     concept.featured && 'ring-secondary/30 ring-1',
-                    isExplored && 'border-success bg-success-subtle'
+                    // The accent border is 3px wider: the padding gives them back
+                    isExplored && 'card-explored pl-[9px] sm:pl-[13px]'
                 )}
                 onClick={handleCardClick}
                 onKeyDown={handleKeyDown}
@@ -136,20 +137,13 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                 {/* Header */}
                 <div className='mb-2 flex shrink-0 items-start justify-between sm:mb-3'>
                     {/* Icon - hide on very narrow screens (< 280px) */}
-                    <div
-                        className={cn(
-                            'relative hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors min-[280px]:flex sm:h-10 sm:w-10',
-                            isExplored
-                                ? 'bg-success bg-success-hover'
-                                : 'bg-primary/10 group-hover:bg-primary/20'
-                        )}
-                    >
+                    <div className='bg-primary/10 group-hover:bg-primary/20 relative hidden h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors min-[280px]:flex sm:h-10 sm:w-10'>
                         <ConceptIcon icon={concept.icon} category={concept.category} size='md' />
                     </div>
                     <div className='flex min-w-0 flex-col items-end gap-1'>
                         {/* Featured/Explored badges - hide on narrow screens (< 320px) */}
                         {isExplored ? (
-                            <span className='bg-success text-success hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs min-[320px]:flex'>
+                            <span className='text-explored-label hidden shrink-0 items-center gap-1 py-0.5 text-xs font-semibold min-[320px]:flex'>
                                 <FaCheckCircle className='h-2.5 w-2.5' />
                                 Explored
                             </span>
