@@ -125,47 +125,45 @@ const CategoriesPage: React.FC = () => {
             </motion.div>
 
             {/* Categories Grid */}
-            <Section fullWidth className='px-6 py-8 pb-16 sm:px-10 md:px-16'>
-                <div className='mx-auto w-full max-w-[1800px]'>
-                    <div className='grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'>
-                        {categoryData.categories.map((category, index) => (
-                            <motion.button
-                                key={category.name}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.1 + index * 0.05 }}
-                                onClick={() => handleCategoryClick(category.name)}
-                                className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-6 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${categoryColors[index % categoryColors.length]}`}
-                            >
-                                <div className='mb-4 flex items-center justify-between'>
-                                    <div
-                                        className={`bg-card-subtle-hover flex h-12 w-12 items-center justify-center rounded-lg`}
-                                    >
-                                        <FaFolder
-                                            className={`h-6 w-6 ${iconColors[index % iconColors.length]}`}
-                                        />
-                                    </div>
-                                    <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-4 w-4 transition-transform group-hover:translate-x-1' />
-                                </div>
-                                <h3 className='mb-1 text-lg font-semibold'>{category.name}</h3>
-                                <p className='text-primary/60 text-sm'>
-                                    {category.count} concept{category.count !== 1 ? 's' : ''}
-                                    <span className='text-primary/40 ml-1'>
-                                        ({category.percentage.toFixed(1)}%)
-                                    </span>
-                                </p>
-                                {/* Progress bar */}
-                                <div className='bg-card-subtle-hover mt-4 h-1 overflow-hidden rounded-full'>
-                                    <motion.div
-                                        initial={{ width: 0 }}
-                                        animate={{ width: `${category.percentage}%` }}
-                                        transition={{ delay: 0.3 + index * 0.05, duration: 0.5 }}
-                                        className='bg-primary/20 h-full rounded-full'
+            <Section className='py-8 pb-16'>
+                <div className='xg:grid-cols-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'>
+                    {categoryData.categories.map((category, index) => (
+                        <motion.button
+                            key={category.name}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 + index * 0.05 }}
+                            onClick={() => handleCategoryClick(category.name)}
+                            className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-6 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${categoryColors[index % categoryColors.length]}`}
+                        >
+                            <div className='mb-4 flex items-center justify-between'>
+                                <div
+                                    className={`bg-card-subtle-hover flex h-12 w-12 items-center justify-center rounded-lg`}
+                                >
+                                    <FaFolder
+                                        className={`h-6 w-6 ${iconColors[index % iconColors.length]}`}
                                     />
                                 </div>
-                            </motion.button>
-                        ))}
-                    </div>
+                                <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-4 w-4 transition-transform group-hover:translate-x-1' />
+                            </div>
+                            <h3 className='mb-1 text-lg font-semibold'>{category.name}</h3>
+                            <p className='text-primary/60 text-sm'>
+                                {category.count} concept{category.count !== 1 ? 's' : ''}
+                                <span className='text-primary/40 ml-1'>
+                                    ({category.percentage.toFixed(1)}%)
+                                </span>
+                            </p>
+                            {/* Progress bar */}
+                            <div className='bg-card-subtle-hover mt-4 h-1 overflow-hidden rounded-full'>
+                                <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${category.percentage}%` }}
+                                    transition={{ delay: 0.3 + index * 0.05, duration: 0.5 }}
+                                    className='bg-primary/20 h-full rounded-full'
+                                />
+                            </div>
+                        </motion.button>
+                    ))}
                 </div>
             </Section>
         </AnimatedPage>

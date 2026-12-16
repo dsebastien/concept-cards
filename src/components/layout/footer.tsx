@@ -25,6 +25,8 @@ import resourcesData from '@/data/resources.json'
 import socialsData from '@/data/socials.json'
 import ConceptIcon from '@/components/concepts/concept-icon'
 import { subscribeToNewsletter } from '@/lib/ghost-api'
+import { cn } from '@/lib/utils'
+import { PAGE_CONTAINER } from './page-container'
 
 // Ghost site configuration
 const GHOST_SITE_URL = 'https://www.dsebastien.net'
@@ -94,7 +96,7 @@ const Footer: React.FC = () => {
             {/* Newsletter Section - Hidden if user already subscribed or dismissed */}
             {!hasSubscribed && !hasDismissed && (
                 <div className='bg-secondary/5 border-primary/10 border-b py-12 sm:py-16'>
-                    <div className='xg:px-24 mx-auto max-w-7xl px-6 sm:px-10 md:px-16 lg:px-20 xl:px-32'>
+                    <div className={PAGE_CONTAINER}>
                         <div className='mx-auto max-w-2xl text-center'>
                             <h3 className='mb-2 text-2xl font-bold sm:text-3xl'>
                                 Stay Updated with Knowledge Tips
@@ -173,7 +175,12 @@ const Footer: React.FC = () => {
             )}
 
             {/* Main Footer Content */}
-            <div className='xg:px-24 mx-auto max-w-7xl px-6 pt-12 pb-20 sm:px-10 sm:pt-16 sm:pb-24 md:px-16 md:pt-20 md:pb-28 lg:px-20 lg:pt-24 lg:pb-32 xl:px-32'>
+            <div
+                className={cn(
+                    PAGE_CONTAINER,
+                    'pt-12 pb-20 sm:pt-16 sm:pb-24 md:pt-20 md:pb-28 lg:pt-24 lg:pb-32'
+                )}
+            >
                 <div className='grid grid-cols-1 gap-10 sm:gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-12'>
                     {/* Logo and Description */}
                     <div className='flex flex-col gap-4'>

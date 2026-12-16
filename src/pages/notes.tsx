@@ -177,33 +177,31 @@ const NotesPage: React.FC = () => {
             </Section>
 
             {/* Notes Grid */}
-            <Section fullWidth className='px-6 py-8 pb-16 sm:px-10 md:px-16'>
-                <div className='mx-auto w-full max-w-[1800px]'>
-                    {filteredNotes.length === 0 ? (
-                        <div className='text-primary/60 py-12 text-center'>
-                            No notes found matching your search.
-                        </div>
-                    ) : (
-                        <div className='grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'>
-                            {filteredNotes.map((note, index) => (
-                                <motion.div
-                                    key={note.id}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.1 + index * 0.02 }}
-                                >
-                                    <ResourceCard
-                                        resource={note}
-                                        resourceType='note'
-                                        onShowDetails={handleShowDetails}
-                                        colorClass={`bg-gradient-to-br ${cardColors[index % cardColors.length]}`}
-                                        icon={<FaStickyNote className='h-5 w-5 text-yellow-400' />}
-                                    />
-                                </motion.div>
-                            ))}
-                        </div>
-                    )}
-                </div>
+            <Section className='py-8 pb-16'>
+                {filteredNotes.length === 0 ? (
+                    <div className='text-primary/60 py-12 text-center'>
+                        No notes found matching your search.
+                    </div>
+                ) : (
+                    <div className='xg:grid-cols-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'>
+                        {filteredNotes.map((note, index) => (
+                            <motion.div
+                                key={note.id}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.1 + index * 0.02 }}
+                            >
+                                <ResourceCard
+                                    resource={note}
+                                    resourceType='note'
+                                    onShowDetails={handleShowDetails}
+                                    colorClass={`bg-gradient-to-br ${cardColors[index % cardColors.length]}`}
+                                    icon={<FaStickyNote className='h-5 w-5 text-yellow-400' />}
+                                />
+                            </motion.div>
+                        ))}
+                    </div>
+                )}
             </Section>
 
             {/* Detail Modal */}

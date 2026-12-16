@@ -166,88 +166,83 @@ const HistoryPage: React.FC = () => {
             </motion.div>
 
             {/* Concepts grouped by date */}
-            <Section fullWidth className='px-6 py-8 pb-16 sm:px-10 md:px-16'>
-                <div className='mx-auto w-full max-w-[1800px]'>
-                    {historyData.conceptsByDate.map((dateGroup, groupIndex) => (
-                        <motion.div
-                            key={dateGroup.date}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1 + groupIndex * 0.05 }}
-                            className='mb-10'
-                        >
-                            {/* Date Header */}
-                            <div className='mb-4 flex items-center gap-3'>
-                                <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10'>
-                                    <FaCalendarAlt className='h-5 w-5 text-cyan-400' />
-                                </div>
-                                <div>
-                                    <h2 className='text-lg font-semibold'>
-                                        {dateGroup.formattedDate}
-                                    </h2>
-                                    <p className='text-primary/60 text-sm'>
-                                        {dateGroup.concepts.length} concept
-                                        {dateGroup.concepts.length !== 1 ? 's' : ''} added
-                                    </p>
-                                </div>
+            <Section className='py-8 pb-16'>
+                {historyData.conceptsByDate.map((dateGroup, groupIndex) => (
+                    <motion.div
+                        key={dateGroup.date}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.1 + groupIndex * 0.05 }}
+                        className='mb-10'
+                    >
+                        {/* Date Header */}
+                        <div className='mb-4 flex items-center gap-3'>
+                            <div className='flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/10'>
+                                <FaCalendarAlt className='h-5 w-5 text-cyan-400' />
                             </div>
+                            <div>
+                                <h2 className='text-lg font-semibold'>{dateGroup.formattedDate}</h2>
+                                <p className='text-primary/60 text-sm'>
+                                    {dateGroup.concepts.length} concept
+                                    {dateGroup.concepts.length !== 1 ? 's' : ''} added
+                                </p>
+                            </div>
+                        </div>
 
-                            {/* Concept Cards Grid */}
-                            <div className='grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'>
-                                {dateGroup.concepts.map((concept) => {
-                                    const colorIndex = globalCardIndex % cardColors.length
-                                    globalCardIndex++
-                                    const explored = isExplored(concept.id)
-                                    return (
-                                        <button
-                                            key={concept.id}
-                                            onClick={() => handleShowDetails(concept)}
-                                            className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-4 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[colorIndex]} ${explored ? 'ring-success ring-2' : ''}`}
-                                        >
-                                            {/* Explored badge */}
-                                            {explored && (
-                                                <div
-                                                    className='bg-success-muted absolute -top-2 -right-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white shadow-md'
-                                                    style={{
-                                                        backgroundColor:
-                                                            'var(--theme-success-muted)'
-                                                    }}
-                                                >
-                                                    <FaCheckCircle className='h-2.5 w-2.5' />
-                                                    Explored
-                                                </div>
-                                            )}
-                                            <div className='mb-3 flex items-center justify-between'>
-                                                <div
-                                                    className={`relative flex h-10 w-10 items-center justify-center rounded-lg ${explored ? 'bg-success' : 'bg-card-subtle-hover'}`}
-                                                >
-                                                    <ConceptIcon
-                                                        icon={concept.icon}
-                                                        category={concept.category}
-                                                        size='sm'
-                                                    />
-                                                    {explored && (
-                                                        <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-4 w-4' />
-                                                    )}
-                                                </div>
-                                                <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-3 w-3 transition-transform group-hover:translate-x-1' />
+                        {/* Concept Cards Grid */}
+                        <div className='xg:grid-cols-5 grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'>
+                            {dateGroup.concepts.map((concept) => {
+                                const colorIndex = globalCardIndex % cardColors.length
+                                globalCardIndex++
+                                const explored = isExplored(concept.id)
+                                return (
+                                    <button
+                                        key={concept.id}
+                                        onClick={() => handleShowDetails(concept)}
+                                        className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-4 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[colorIndex]} ${explored ? 'ring-success ring-2' : ''}`}
+                                    >
+                                        {/* Explored badge */}
+                                        {explored && (
+                                            <div
+                                                className='bg-success-muted absolute -top-2 -right-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white shadow-md'
+                                                style={{
+                                                    backgroundColor: 'var(--theme-success-muted)'
+                                                }}
+                                            >
+                                                <FaCheckCircle className='h-2.5 w-2.5' />
+                                                Explored
                                             </div>
-                                            <h3 className='mb-1 line-clamp-1 text-base font-semibold'>
-                                                {concept.name}
-                                            </h3>
-                                            <p className='text-primary/60 mb-2 line-clamp-2 text-xs'>
-                                                {concept.summary}
-                                            </p>
-                                            <span className='bg-card-subtle-hover text-primary/60 rounded-full px-2 py-0.5 text-xs'>
-                                                {concept.category}
-                                            </span>
-                                        </button>
-                                    )
-                                })}
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
+                                        )}
+                                        <div className='mb-3 flex items-center justify-between'>
+                                            <div
+                                                className={`relative flex h-10 w-10 items-center justify-center rounded-lg ${explored ? 'bg-success' : 'bg-card-subtle-hover'}`}
+                                            >
+                                                <ConceptIcon
+                                                    icon={concept.icon}
+                                                    category={concept.category}
+                                                    size='sm'
+                                                />
+                                                {explored && (
+                                                    <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-4 w-4' />
+                                                )}
+                                            </div>
+                                            <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-3 w-3 transition-transform group-hover:translate-x-1' />
+                                        </div>
+                                        <h3 className='mb-1 line-clamp-1 text-base font-semibold'>
+                                            {concept.name}
+                                        </h3>
+                                        <p className='text-primary/60 mb-2 line-clamp-2 text-xs'>
+                                            {concept.summary}
+                                        </p>
+                                        <span className='bg-card-subtle-hover text-primary/60 rounded-full px-2 py-0.5 text-xs'>
+                                            {concept.category}
+                                        </span>
+                                    </button>
+                                )
+                            })}
+                        </div>
+                    </motion.div>
+                ))}
             </Section>
 
             {/* Detail Modal */}
