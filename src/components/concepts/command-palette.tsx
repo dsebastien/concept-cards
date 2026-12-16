@@ -1,5 +1,14 @@
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react'
-import { useVirtualizer } from '@tanstack/react-virtual'
+import {
+    useState,
+    useEffect,
+    useEffectEvent,
+    useLayoutEffect,
+    useRef,
+    useMemo,
+    useCallback,
+    memo
+} from 'react'
+import { defaultRangeExtractor, useVirtualizer, type Range } from '@tanstack/react-virtual'
 import {
     FaSearch,
     FaTh,
@@ -13,15 +22,18 @@ import { cn } from '@/lib/utils'
 import {
     buildPaletteResults,
     type PaletteItem,
-    type PaletteRow
+    type PaletteRow,
+    withPinnedIndex
 } from '@/lib/command-palette-search'
 import ConceptIcon from '@/components/concepts/concept-icon'
 import type { CommandPaletteProps } from '@/types/command-palette-props.intf'
 
-// Row heights: they MUST match the rendered rows below
-const ITEM_ROW_HEIGHT = 64 // py-2 (16px) + title (27.2px, body line height) + subtitle (20px), rounded up
+// Estimated row heights, for a root font size of 16px. The virtual list measures
+// each row that it renders: the estimates only place the rows not rendered yet.
+const ROOT_FONT_SIZE = 16
+const ITEM_ROW_HEIGHT = 64 // min-h-16
 const FIRST_HEADER_ROW_HEIGHT = 28 // py-1.5 (12px) + text-xs line (16px)
-const HEADER_ROW_GAP = 8 // gap between groups (was mb-2 on each group)
+const HEADER_ROW_GAP = 8 // gap between groups (mt-2 on each header but the first)
 const LIST_PADDING_START = 8
 const LIST_PADDING_END = 16
 const OVERSCAN = 4
@@ -31,8 +43,15 @@ const getRowHeight = (row: PaletteRow | undefined): number => {
     return row.isFirst ? FIRST_HEADER_ROW_HEIGHT : FIRST_HEADER_ROW_HEIGHT + HEADER_ROW_GAP
 }
 
-// The first header has another height, so it gets its own key: a size cached for
-// one key must never apply to a row of another height
+// The rows are sized in rem: the estimates follow the root font size
+const getRootFontScale = (): number => {
+    const size = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    return size > 0 ? size / ROOT_FONT_SIZE : 1
+}
+
+// The virtual list caches the measured size of a row by its key. The first header
+// has another height, so it gets its own key: a size cached for one key must never
+// apply to a row of another height
 const getRowKey = (row: PaletteRow | undefined, index: number): string => {
     if (!row) return String(index)
     if (row.kind === 'item') return row.item.id
@@ -74,21 +93,43 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
     // Keep the selection inside the items, also when the props change while the palette is open
     const selectedIndex = Math.min(selectedIndexState, Math.max(items.length - 1, 0))
 
-    // A new key function for each row list makes the virtualizer measure the rows again
+    // A new key function for each row list makes the virtualizer place the rows again.
+    // A row keeps its measured size from one query to the next: the size cache is by key.
     const getItemKey = useCallback((index: number) => getRowKey(rows[index], index), [rows])
-    const estimateSize = useCallback((index: number) => getRowHeight(rows[index]), [rows])
+    const [rootFontScale] = useState(getRootFontScale)
+    const estimateSize = useCallback(
+        (index: number) => getRowHeight(rows[index]) * rootFontScale,
+        [rows, rootFontScale]
+    )
+
+    // The row of the selected item stays rendered when it scrolls out of view:
+    // aria-activedescendant on the input must always name an element of the DOM
+    const selectedRowIndex = rowIndexByItemIndex[selectedIndex]
+    const rangeExtractor = useCallback(
+        (range: Range) => withPinnedIndex(defaultRangeExtractor(range), selectedRowIndex),
+        [selectedRowIndex]
+    )
 
     const virtualizer = useVirtualizer({
         count: rows.length,
         getScrollElement: () => scrollRef.current,
         estimateSize,
         getItemKey,
+        rangeExtractor,
         overscan: OVERSCAN,
         paddingStart: LIST_PADDING_START,
         paddingEnd: LIST_PADDING_END,
         // Scrolling to the first or the last row also shows the list padding
         scrollPaddingStart: LIST_PADDING_START,
         scrollPaddingEnd: LIST_PADDING_END
+    })
+
+    // The virtualizer keeps observing the last row that a commit removes. After a
+    // query change, the resize event of that removed row would take the place of
+    // the live row that now has its index. A call with no element makes the
+    // virtualizer forget the removed rows before that event.
+    useLayoutEffect(() => {
+        virtualizer.measureElement(null)
     })
 
     useEffect(() => {
@@ -128,44 +169,47 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
         if (scrollRef.current) scrollRef.current.scrollTop = 0
     }
 
-    // Keyboard navigation
-    useEffect(() => {
-        const moveSelection = (next: number, goingUp: boolean) => {
-            setSelectedIndex(next)
-            const rowIndex = rowIndexByItemIndex[next]
-            if (rowIndex === undefined) return
-            // Going up to the first item of a group also shows the group header
-            const target =
-                goingUp && rows[rowIndex - 1]?.kind === 'header' ? rowIndex - 1 : rowIndex
-            virtualizer.scrollToIndex(target, { align: 'auto' })
-        }
+    const moveSelection = (next: number, goingUp: boolean) => {
+        setSelectedIndex(next)
+        const rowIndex = rowIndexByItemIndex[next]
+        if (rowIndex === undefined) return
+        // Going up to the first item of a group also shows the group header
+        const target = goingUp && rows[rowIndex - 1]?.kind === 'header' ? rowIndex - 1 : rowIndex
+        virtualizer.scrollToIndex(target, { align: 'auto' })
+    }
 
-        const handleKeyDown = (e: KeyboardEvent) => {
-            switch (e.key) {
-                case 'ArrowDown':
-                    e.preventDefault()
-                    if (selectedIndex < items.length - 1) moveSelection(selectedIndex + 1, false)
-                    break
-                case 'ArrowUp':
-                    e.preventDefault()
-                    if (selectedIndex > 0) moveSelection(selectedIndex - 1, true)
-                    break
-                case 'Enter': {
-                    e.preventDefault()
-                    const item = items[selectedIndex]
-                    if (item) activate(item)
-                    break
-                }
-                case 'Escape':
-                    e.preventDefault()
-                    onClose()
-                    break
+    // Keyboard navigation. An Effect Event reads the current items and selection,
+    // so the document listener below subscribes only once.
+    const handleKeyDown = useEffectEvent((e: KeyboardEvent) => {
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault()
+                if (selectedIndex < items.length - 1) moveSelection(selectedIndex + 1, false)
+                break
+            case 'ArrowUp':
+                e.preventDefault()
+                if (selectedIndex > 0) moveSelection(selectedIndex - 1, true)
+                break
+            case 'Enter': {
+                // Enter on another control (the close button) belongs to that control
+                if (e.target !== inputRef.current && e.target !== document.body) break
+                e.preventDefault()
+                const item = items[selectedIndex]
+                if (item) activate(item)
+                break
             }
+            case 'Escape':
+                e.preventDefault()
+                onClose()
+                break
         }
+    })
 
-        document.addEventListener('keydown', handleKeyDown)
-        return () => document.removeEventListener('keydown', handleKeyDown)
-    }, [items, rows, rowIndexByItemIndex, selectedIndex, virtualizer, activate, onClose])
+    useEffect(() => {
+        const listener = (e: KeyboardEvent) => handleKeyDown(e)
+        document.addEventListener('keydown', listener)
+        return () => document.removeEventListener('keydown', listener)
+    }, [])
 
     const handleBackdropClick = (e: React.MouseEvent) => {
         if (e.target === e.currentTarget) {
@@ -216,7 +260,7 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
                     </div>
                 )}
 
-                {/* Results */}
+                {/* Result count for screen readers */}
                 <div className='sr-only' aria-live='polite'>
                     {query.trim()
                         ? `${items.length} ${items.length === 1 ? 'result' : 'results'}`
@@ -243,12 +287,11 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
                                 return (
                                     <div
                                         key={virtualRow.key}
+                                        ref={virtualizer.measureElement}
+                                        data-index={virtualRow.index}
                                         role='presentation'
                                         className='absolute top-0 left-0 w-full'
-                                        style={{
-                                            height: `${virtualRow.size}px`,
-                                            transform: `translateY(${virtualRow.start}px)`
-                                        }}
+                                        style={{ transform: `translateY(${virtualRow.start}px)` }}
                                     >
                                         {row.kind === 'header' ? (
                                             <div
@@ -343,7 +386,7 @@ const CommandItem: React.FC<CommandItemProps> = memo(
                 aria-posinset={itemIndex + 1}
                 aria-setsize={setSize}
                 className={cn(
-                    'group flex h-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors',
+                    'group flex min-h-16 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors',
                     isSelected ? 'bg-secondary/20' : 'hover:bg-primary/5',
                     isExplored && 'bg-success-subtle'
                 )}

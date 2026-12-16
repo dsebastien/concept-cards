@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test'
-import { buildPaletteResults } from './command-palette-search'
+import { buildPaletteResults, withPinnedIndex } from './command-palette-search'
 import type { Concept } from '@/types/concept.intf'
 
 const makeConcept = (
@@ -258,5 +258,39 @@ describe('buildPaletteResults with a query', () => {
             title: 'Flow',
             subtitle: 'Summary of Flow'
         })
+    })
+})
+
+describe('withPinnedIndex', () => {
+    test('keeps the indexes when the pinned index is already among them', () => {
+        expect(withPinnedIndex([4, 5, 6, 7], 4)).toEqual([4, 5, 6, 7])
+        expect(withPinnedIndex([4, 5, 6, 7], 6)).toEqual([4, 5, 6, 7])
+        expect(withPinnedIndex([4, 5, 6, 7], 7)).toEqual([4, 5, 6, 7])
+    })
+
+    test('puts a pinned index that comes before the range first', () => {
+        expect(withPinnedIndex([40, 41, 42], 3)).toEqual([3, 40, 41, 42])
+        expect(withPinnedIndex([1, 2], 0)).toEqual([0, 1, 2])
+    })
+
+    test('puts a pinned index that comes after the range last', () => {
+        expect(withPinnedIndex([0, 1, 2], 90)).toEqual([0, 1, 2, 90])
+    })
+
+    test('keeps the indexes when there is no pinned index', () => {
+        expect(withPinnedIndex([0, 1, 2], undefined)).toEqual([0, 1, 2])
+        expect(withPinnedIndex([0, 1, 2], -1)).toEqual([0, 1, 2])
+    })
+
+    test('an empty range gives only the pinned index', () => {
+        expect(withPinnedIndex([], 5)).toEqual([5])
+        expect(withPinnedIndex([], undefined)).toEqual([])
+    })
+
+    test('does not change the given array', () => {
+        const indexes = [10, 11]
+        withPinnedIndex(indexes, 2)
+        withPinnedIndex(indexes, 20)
+        expect(indexes).toEqual([10, 11])
     })
 })
