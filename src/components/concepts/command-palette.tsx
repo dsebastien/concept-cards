@@ -124,10 +124,10 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
         scrollPaddingEnd: LIST_PADDING_END
     })
 
-    // The virtualizer keeps observing the last row that a commit removes. After a
-    // query change, the resize event of that removed row would take the place of
-    // the live row that now has its index. A call with no element makes the
-    // virtualizer forget the removed rows before that event.
+    // Rows removed in a commit are still connected when their ref detaches, so the
+    // virtualizer keeps observing them. After a query change, the resize event of
+    // such a row would take the place of the live row that now has its index. A
+    // call with no element makes the virtualizer forget the removed rows first.
     useLayoutEffect(() => {
         virtualizer.measureElement(null)
     })
@@ -191,8 +191,16 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
                 if (selectedIndex > 0) moveSelection(selectedIndex - 1, true)
                 break
             case 'Enter': {
-                // Enter on another control (the close button) belongs to that control
-                if (e.target !== inputRef.current && e.target !== document.body) break
+                // Enter while a text composition (IME) is open confirms the composition
+                if (e.isComposing) break
+                // Enter on another control (the close button) belongs to that control.
+                // Everywhere else, also with the focus on the results, it runs the selection
+                if (
+                    e.target !== inputRef.current &&
+                    e.target instanceof Element &&
+                    e.target.closest('button, a[href], input, textarea, select')
+                )
+                    break
                 e.preventDefault()
                 const item = items[selectedIndex]
                 if (item) activate(item)
