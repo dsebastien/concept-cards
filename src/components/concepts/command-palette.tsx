@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import {
     FaSearch,
     FaTh,
@@ -9,13 +10,48 @@ import {
     FaCheckCircle
 } from 'react-icons/fa'
 import { cn } from '@/lib/utils'
-import { fuzzyMatch } from '@/lib/fuzzy-search'
+import {
+    buildPaletteResults,
+    type PaletteItem,
+    type PaletteRow
+} from '@/lib/command-palette-search'
 import ConceptIcon from '@/components/concepts/concept-icon'
 import type { CommandPaletteProps } from '@/types/command-palette-props.intf'
-import type { Command } from '@/types/command.intf'
 
-const CommandPalette: React.FC<CommandPaletteProps> = ({
-    isOpen,
+// Row heights: they MUST match the rendered rows below
+const ITEM_ROW_HEIGHT = 64 // py-2 (16px) + title (27.2px, body line height) + subtitle (20px), rounded up
+const FIRST_HEADER_ROW_HEIGHT = 28 // py-1.5 (12px) + text-xs line (16px)
+const HEADER_ROW_GAP = 8 // gap between groups (was mb-2 on each group)
+const LIST_PADDING_START = 8
+const LIST_PADDING_END = 16
+const OVERSCAN = 4
+
+const getRowHeight = (row: PaletteRow | undefined): number => {
+    if (!row || row.kind === 'item') return ITEM_ROW_HEIGHT
+    return row.isFirst ? FIRST_HEADER_ROW_HEIGHT : FIRST_HEADER_ROW_HEIGHT + HEADER_ROW_GAP
+}
+
+// The first header has another height, so it gets its own key: a size cached for
+// one key must never apply to a row of another height
+const getRowKey = (row: PaletteRow | undefined, index: number): string => {
+    if (!row) return String(index)
+    if (row.kind === 'item') return row.item.id
+    return row.isFirst ? `${row.id}-first` : row.id
+}
+
+const LISTBOX_ID = 'command-palette-results'
+const getOptionId = (itemIndex: number) => `command-palette-option-${itemIndex}`
+
+/**
+ * The palette does no work while it is closed: the dialog mounts when it opens,
+ * so the query and the selection start fresh on each opening.
+ */
+const CommandPalette: React.FC<CommandPaletteProps> = (props) => {
+    if (!props.isOpen) return null
+    return <CommandPaletteDialog {...props} />
+}
+
+const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
     onClose,
     concepts,
     onShowDetails,
@@ -25,126 +61,101 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
     isExplored
 }) => {
     const [query, setQuery] = useState('')
-    const [selectedIndex, setSelectedIndex] = useState(0)
+    const [selectedIndexState, setSelectedIndex] = useState(0)
     const inputRef = useRef<HTMLInputElement>(null)
-    const listRef = useRef<HTMLDivElement>(null)
+    const scrollRef = useRef<HTMLDivElement>(null)
+    const lastPointerRef = useRef<{ x: number; y: number } | null>(null)
 
-    // Build commands list
-    const commands = useMemo<Command[]>(() => {
-        const cmds: Command[] = []
+    const results = useMemo(
+        () => buildPaletteResults(query, concepts, categories),
+        [query, concepts, categories]
+    )
+    const { rows, items, rowIndexByItemIndex } = results
+    // Keep the selection inside the items, also when the props change while the palette is open
+    const selectedIndex = Math.min(selectedIndexState, Math.max(items.length - 1, 0))
 
-        // Add concepts
-        concepts.forEach((concept) => {
-            cmds.push({
-                id: `concept-${concept.id}`,
-                type: 'concept',
-                title: concept.name,
-                subtitle: concept.summary,
-                icon: <ConceptIcon icon={concept.icon} category={concept.category} size='sm' />,
-                action: () => {
-                    onShowDetails(concept)
-                    onClose()
-                },
-                concept
-            })
-        })
+    // A new key function for each row list makes the virtualizer measure the rows again
+    const getItemKey = useCallback((index: number) => getRowKey(rows[index], index), [rows])
+    const estimateSize = useCallback((index: number) => getRowHeight(rows[index]), [rows])
 
-        // Add view mode actions
-        cmds.push({
-            id: 'action-grid',
-            type: 'action',
-            title: 'Switch to Grid View',
-            subtitle: 'Display concepts in a grid layout',
-            icon: <FaTh className='text-secondary h-4 w-4' />,
-            action: () => {
-                onSetViewMode('grid')
-                onClose()
-            }
-        })
+    const virtualizer = useVirtualizer({
+        count: rows.length,
+        getScrollElement: () => scrollRef.current,
+        estimateSize,
+        getItemKey,
+        overscan: OVERSCAN,
+        paddingStart: LIST_PADDING_START,
+        paddingEnd: LIST_PADDING_END,
+        // Scrolling to the first or the last row also shows the list padding
+        scrollPaddingStart: LIST_PADDING_START,
+        scrollPaddingEnd: LIST_PADDING_END
+    })
 
-        cmds.push({
-            id: 'action-list',
-            type: 'action',
-            title: 'Switch to List View',
-            subtitle: 'Display concepts in a list layout',
-            icon: <FaList className='text-secondary h-4 w-4' />,
-            action: () => {
-                onSetViewMode('list')
-                onClose()
-            }
-        })
-
-        // Add category filters
-        categories.forEach((category) => {
-            cmds.push({
-                id: `category-${category}`,
-                type: 'category',
-                title: `Filter: ${category}`,
-                subtitle: `Show only ${category === 'All' ? 'all concepts' : `${category} concepts`}`,
-                icon: <FaFilter className='text-secondary h-4 w-4' />,
-                action: () => {
-                    onSetCategory(category)
-                    onClose()
-                }
-            })
-        })
-
-        return cmds
-    }, [concepts, categories, onShowDetails, onSetViewMode, onSetCategory, onClose])
-
-    // Filter commands based on query
-    const filteredCommands = useMemo(() => {
-        if (!query.trim()) {
-            return commands
-        }
-
-        return commands.filter((cmd) => {
-            const titleMatch = fuzzyMatch(query, cmd.title)
-            const subtitleMatch = cmd.subtitle ? fuzzyMatch(query, cmd.subtitle) : false
-            const conceptTags = cmd.concept?.tags.some((t) => fuzzyMatch(query, t))
-            const conceptAliases = cmd.concept?.aliases?.some((a) => fuzzyMatch(query, a))
-            return titleMatch || subtitleMatch || conceptTags || conceptAliases
-        })
-    }, [commands, query])
-
-    // Reset selection when filtered results change
     useEffect(() => {
+        inputRef.current?.focus()
+    }, [])
+
+    const activate = useCallback(
+        (item: PaletteItem) => {
+            switch (item.type) {
+                case 'concept':
+                    onShowDetails(item.concept)
+                    break
+                case 'action':
+                    onSetViewMode(item.viewMode)
+                    break
+                case 'category':
+                    onSetCategory(item.category)
+                    break
+            }
+            onClose()
+        },
+        [onShowDetails, onSetViewMode, onSetCategory, onClose]
+    )
+
+    // Select on pointer movement only: rows that scroll under a still pointer
+    // must not take the selection from the keyboard
+    const handlePointerMove = useCallback((itemIndex: number, x: number, y: number) => {
+        const last = lastPointerRef.current
+        if (last && last.x === x && last.y === y) return
+        lastPointerRef.current = { x, y }
+        setSelectedIndex(itemIndex)
+    }, [])
+
+    const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setQuery(e.target.value)
         setSelectedIndex(0)
-    }, [filteredCommands])
+        if (scrollRef.current) scrollRef.current.scrollTop = 0
+    }
 
-    // Focus input when opened
+    // Keyboard navigation
     useEffect(() => {
-        if (isOpen) {
-            setQuery('')
-            setSelectedIndex(0)
-            setTimeout(() => {
-                inputRef.current?.focus()
-            }, 50)
+        const moveSelection = (next: number, goingUp: boolean) => {
+            setSelectedIndex(next)
+            const rowIndex = rowIndexByItemIndex[next]
+            if (rowIndex === undefined) return
+            // Going up to the first item of a group also shows the group header
+            const target =
+                goingUp && rows[rowIndex - 1]?.kind === 'header' ? rowIndex - 1 : rowIndex
+            virtualizer.scrollToIndex(target, { align: 'auto' })
         }
-    }, [isOpen])
 
-    // Handle keyboard navigation
-    useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (!isOpen) return
-
             switch (e.key) {
                 case 'ArrowDown':
                     e.preventDefault()
-                    setSelectedIndex((prev) =>
-                        prev < filteredCommands.length - 1 ? prev + 1 : prev
-                    )
+                    if (selectedIndex < items.length - 1) moveSelection(selectedIndex + 1, false)
                     break
                 case 'ArrowUp':
                     e.preventDefault()
-                    setSelectedIndex((prev) => (prev > 0 ? prev - 1 : prev))
+                    if (selectedIndex > 0) moveSelection(selectedIndex - 1, true)
                     break
-                case 'Enter':
+                case 'Enter': {
                     e.preventDefault()
-                    if (filteredCommands[selectedIndex]) {
-                        filteredCommands[selectedIndex].action()
-                    }
+                    const item = items[selectedIndex]
+                    if (item) activate(item)
                     break
+                }
                 case 'Escape':
                     e.preventDefault()
                     onClose()
@@ -154,34 +165,13 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         document.addEventListener('keydown', handleKeyDown)
         return () => document.removeEventListener('keydown', handleKeyDown)
-    }, [isOpen, filteredCommands, selectedIndex, onClose])
+    }, [items, rows, rowIndexByItemIndex, selectedIndex, virtualizer, activate, onClose])
 
-    // Scroll selected item into view
-    useEffect(() => {
-        if (listRef.current) {
-            const selectedElement = listRef.current.children[selectedIndex] as HTMLElement
-            if (selectedElement) {
-                selectedElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
-            }
-        }
-    }, [selectedIndex])
-
-    // Handle backdrop click
     const handleBackdropClick = (e: React.MouseEvent) => {
         if (e.target === e.currentTarget) {
             onClose()
         }
     }
-
-    if (!isOpen) return null
-
-    // Group commands by type for display
-    const conceptCommands = filteredCommands.filter((c) => c.type === 'concept')
-    const actionCommands = filteredCommands.filter((c) => c.type === 'action')
-    const categoryCommands = filteredCommands.filter((c) => c.type === 'category')
-
-    let globalIndex = 0
-    const getGlobalIndex = () => globalIndex++
 
     return (
         <div
@@ -199,9 +189,17 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                         ref={inputRef}
                         type='text'
                         value={query}
-                        onChange={(e) => setQuery(e.target.value)}
+                        onChange={handleQueryChange}
                         placeholder="Type to search concepts, actions, or press 'Esc' to close..."
                         className='placeholder:text-primary/40 flex-1 bg-transparent text-lg outline-none'
+                        role='combobox'
+                        aria-label='Search concepts and commands'
+                        aria-autocomplete='list'
+                        aria-expanded={rows.length > 0}
+                        aria-controls={rows.length > 0 ? LISTBOX_ID : undefined}
+                        aria-activedescendant={
+                            items.length > 0 ? getOptionId(selectedIndex) : undefined
+                        }
                     />
                     <button
                         onClick={onClose}
@@ -212,80 +210,74 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
                     </button>
                 </div>
 
+                {!query.trim() && (
+                    <div className='text-primary/40 px-5 pt-3 text-sm'>
+                        Type to search concepts.
+                    </div>
+                )}
+
                 {/* Results */}
-                <div ref={listRef} className='max-h-[60vh] overflow-auto p-2'>
-                    {filteredCommands.length === 0 ? (
+                <div className='sr-only' aria-live='polite'>
+                    {query.trim()
+                        ? `${items.length} ${items.length === 1 ? 'result' : 'results'}`
+                        : ''}
+                </div>
+
+                {/* Results */}
+                <div ref={scrollRef} className='max-h-[60vh] overflow-auto px-2'>
+                    {rows.length === 0 ? (
                         <div className='text-primary/40 py-8 text-center'>
                             No results found for "{query}"
                         </div>
                     ) : (
-                        <>
-                            {/* Concepts */}
-                            {conceptCommands.length > 0 && (
-                                <div className='mb-2'>
-                                    <div className='text-primary/40 px-3 py-1.5 text-xs font-medium tracking-wider uppercase'>
-                                        Concepts
-                                    </div>
-                                    {conceptCommands.map((cmd) => {
-                                        const idx = getGlobalIndex()
-                                        return (
+                        <div
+                            id={LISTBOX_ID}
+                            role='listbox'
+                            aria-label='Results'
+                            className='relative w-full'
+                            style={{ height: `${virtualizer.getTotalSize()}px` }}
+                        >
+                            {virtualizer.getVirtualItems().map((virtualRow) => {
+                                const row = rows[virtualRow.index]
+                                if (!row) return null
+                                return (
+                                    <div
+                                        key={virtualRow.key}
+                                        role='presentation'
+                                        className='absolute top-0 left-0 w-full'
+                                        style={{
+                                            height: `${virtualRow.size}px`,
+                                            transform: `translateY(${virtualRow.start}px)`
+                                        }}
+                                    >
+                                        {row.kind === 'header' ? (
+                                            <div
+                                                aria-hidden='true'
+                                                className={cn(
+                                                    'text-primary/40 px-3 py-1.5 text-xs font-medium tracking-wider uppercase',
+                                                    !row.isFirst && 'mt-2'
+                                                )}
+                                            >
+                                                {row.label}
+                                            </div>
+                                        ) : (
                                             <CommandItem
-                                                key={cmd.id}
-                                                command={cmd}
-                                                isSelected={selectedIndex === idx}
+                                                item={row.item}
+                                                itemIndex={row.itemIndex}
+                                                setSize={items.length}
+                                                isSelected={selectedIndex === row.itemIndex}
                                                 isExplored={
-                                                    cmd.concept ? isExplored(cmd.concept.id) : false
+                                                    row.item.type === 'concept' &&
+                                                    isExplored(row.item.concept.id)
                                                 }
-                                                onSelect={() => setSelectedIndex(idx)}
-                                                onClick={() => cmd.action()}
+                                                onPointerMove={handlePointerMove}
+                                                onActivate={activate}
                                             />
-                                        )
-                                    })}
-                                </div>
-                            )}
-
-                            {/* Actions */}
-                            {actionCommands.length > 0 && (
-                                <div className='mb-2'>
-                                    <div className='text-primary/40 px-3 py-1.5 text-xs font-medium tracking-wider uppercase'>
-                                        Actions
+                                        )}
                                     </div>
-                                    {actionCommands.map((cmd) => {
-                                        const idx = getGlobalIndex()
-                                        return (
-                                            <CommandItem
-                                                key={cmd.id}
-                                                command={cmd}
-                                                isSelected={selectedIndex === idx}
-                                                onSelect={() => setSelectedIndex(idx)}
-                                                onClick={() => cmd.action()}
-                                            />
-                                        )
-                                    })}
-                                </div>
-                            )}
-
-                            {/* Categories */}
-                            {categoryCommands.length > 0 && (
-                                <div className='mb-2'>
-                                    <div className='text-primary/40 px-3 py-1.5 text-xs font-medium tracking-wider uppercase'>
-                                        Filter by Category
-                                    </div>
-                                    {categoryCommands.map((cmd) => {
-                                        const idx = getGlobalIndex()
-                                        return (
-                                            <CommandItem
-                                                key={cmd.id}
-                                                command={cmd}
-                                                isSelected={selectedIndex === idx}
-                                                onSelect={() => setSelectedIndex(idx)}
-                                                onClick={() => cmd.action()}
-                                            />
-                                        )
-                                    })}
-                                </div>
-                            )}
-                        </>
+                                )
+                            })}
+                        </div>
                     )}
                 </div>
 
@@ -315,66 +307,87 @@ const CommandPalette: React.FC<CommandPaletteProps> = ({
     )
 }
 
-interface CommandItemProps {
-    command: Command
-    isSelected: boolean
-    isExplored?: boolean
-    onSelect: () => void
-    onClick: () => void
+const ItemIcon: React.FC<{ item: PaletteItem }> = ({ item }) => {
+    switch (item.type) {
+        case 'concept':
+            return (
+                <ConceptIcon icon={item.concept.icon} category={item.concept.category} size='sm' />
+            )
+        case 'action':
+            return item.viewMode === 'grid' ? (
+                <FaTh className='text-secondary h-4 w-4' />
+            ) : (
+                <FaList className='text-secondary h-4 w-4' />
+            )
+        case 'category':
+            return <FaFilter className='text-secondary h-4 w-4' />
+    }
 }
 
-const CommandItem: React.FC<CommandItemProps> = ({
-    command,
-    isSelected,
-    isExplored = false,
-    onSelect,
-    onClick
-}) => {
-    return (
-        <div
-            className={cn(
-                'group flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors',
-                isSelected ? 'bg-secondary/20' : 'hover:bg-primary/5',
-                isExplored && 'bg-success-subtle'
-            )}
-            onMouseEnter={onSelect}
-            onClick={onClick}
-            role='option'
-            aria-selected={isSelected}
-        >
+interface CommandItemProps {
+    item: PaletteItem
+    itemIndex: number
+    /** Number of items in the results: only the visible rows are in the DOM */
+    setSize: number
+    isSelected: boolean
+    isExplored: boolean
+    onPointerMove: (itemIndex: number, x: number, y: number) => void
+    onActivate: (item: PaletteItem) => void
+}
+
+const CommandItem: React.FC<CommandItemProps> = memo(
+    ({ item, itemIndex, setSize, isSelected, isExplored, onPointerMove, onActivate }) => {
+        return (
             <div
+                id={getOptionId(itemIndex)}
+                aria-posinset={itemIndex + 1}
+                aria-setsize={setSize}
                 className={cn(
-                    'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors',
-                    isExplored
-                        ? 'bg-success bg-success-hover'
-                        : 'bg-primary/5 group-hover:bg-secondary/10'
+                    'group flex h-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors',
+                    isSelected ? 'bg-secondary/20' : 'hover:bg-primary/5',
+                    isExplored && 'bg-success-subtle'
                 )}
+                onMouseMove={(e) => onPointerMove(itemIndex, e.clientX, e.clientY)}
+                onClick={() => onActivate(item)}
+                role='option'
+                aria-selected={isSelected}
             >
-                {command.icon}
-                {isExplored && (
-                    <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-3.5 w-3.5' />
-                )}
-            </div>
-            <div className='min-w-0 flex-1'>
-                <div className='flex items-center gap-2'>
-                    <span className='truncate font-medium'>{command.title}</span>
+                <div
+                    className={cn(
+                        'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors',
+                        isExplored
+                            ? 'bg-success bg-success-hover'
+                            : 'bg-primary/5 group-hover:bg-secondary/10'
+                    )}
+                >
+                    <ItemIcon item={item} />
                     {isExplored && (
-                        <span className='bg-success text-success shrink-0 rounded-full px-1.5 py-0.5 text-xs'>
-                            Explored
-                        </span>
+                        <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-3.5 w-3.5' />
                     )}
                 </div>
-                {command.subtitle && (
-                    <div className='text-primary/50 truncate text-sm'>{command.subtitle}</div>
+                <div className='min-w-0 flex-1'>
+                    <div className='flex items-center gap-2'>
+                        <span className='truncate font-medium'>{item.title}</span>
+                        {isExplored && (
+                            <span className='bg-success text-success shrink-0 rounded-full px-1.5 py-0.5 text-xs'>
+                                Explored
+                            </span>
+                        )}
+                    </div>
+                    {item.subtitle && (
+                        <div className='text-primary/50 truncate text-sm'>{item.subtitle}</div>
+                    )}
+                </div>
+                {item.type === 'concept' && (
+                    <div className='flex shrink-0 items-center gap-2'>
+                        <FaInfoCircle className='text-primary/40 h-3 w-3' />
+                    </div>
                 )}
             </div>
-            {command.type === 'concept' && (
-                <div className='flex shrink-0 items-center gap-2'>
-                    <FaInfoCircle className='text-primary/40 h-3 w-3' />
-                </div>
-            )}
-        </div>
-    )
-}
+        )
+    }
+)
+
+CommandItem.displayName = 'CommandItem'
 
 export default CommandPalette

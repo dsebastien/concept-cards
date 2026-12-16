@@ -164,6 +164,7 @@ const HomePage: React.FC = () => {
 
     // Command palette state
     const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false)
+    const closeCommandPalette = useCallback(() => setIsCommandPaletteOpen(false), [])
 
     // Sync selected concept from URL (for direct links and browser back/forward)
     useEffect(() => {
@@ -679,7 +680,7 @@ const HomePage: React.FC = () => {
             {/* Command Palette */}
             <CommandPalette
                 isOpen={isCommandPaletteOpen}
-                onClose={() => setIsCommandPaletteOpen(false)}
+                onClose={closeCommandPalette}
                 concepts={conceptsData.concepts}
                 onShowDetails={handleShowDetails}
                 onSetViewMode={setViewMode}

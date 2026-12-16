@@ -13,7 +13,6 @@ export type { ExploredFilter } from './explored-filter.intf'
 
 // Command types
 export type { CommandType } from './command-type.intf'
-export type { Command } from './command.intf'
 
 // Component props
 export type { ConceptCardProps } from './concept-card-props.intf'
