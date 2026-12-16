@@ -165,41 +165,39 @@ const FeaturedPage: React.FC = () => {
             </motion.div>
 
             {/* Featured Concepts Grid */}
-            <Section fullWidth className='px-6 py-8 pb-16 sm:px-10 md:px-16'>
-                <div className='mx-auto w-full max-w-[1800px]'>
-                    <div className='grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'>
-                        {featuredData.featuredConcepts.map((concept, index) => (
-                            <motion.button
-                                key={concept.id}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 0.1 + index * 0.03 }}
-                                onClick={() => handleShowDetails(concept)}
-                                className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-6 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[index % cardColors.length]}`}
-                            >
-                                <div className='mb-4 flex items-center justify-between'>
-                                    <div className='bg-card-subtle-hover flex h-12 w-12 items-center justify-center rounded-lg'>
-                                        <ConceptIcon
-                                            icon={concept.icon}
-                                            category={concept.category}
-                                            size='md'
-                                        />
-                                    </div>
-                                    <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-4 w-4 transition-transform group-hover:translate-x-1' />
+            <Section className='py-8 pb-16'>
+                <div className='xg:grid-cols-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'>
+                    {featuredData.featuredConcepts.map((concept, index) => (
+                        <motion.button
+                            key={concept.id}
+                            initial={{ opacity: 0, y: 20 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.1 + index * 0.03 }}
+                            onClick={() => handleShowDetails(concept)}
+                            className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-6 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[index % cardColors.length]}`}
+                        >
+                            <div className='mb-4 flex items-center justify-between'>
+                                <div className='bg-card-subtle-hover flex h-12 w-12 items-center justify-center rounded-lg'>
+                                    <ConceptIcon
+                                        icon={concept.icon}
+                                        category={concept.category}
+                                        size='md'
+                                    />
                                 </div>
-                                <h3 className='mb-1 text-lg font-semibold'>{concept.name}</h3>
-                                <p className='text-primary/60 mb-2 line-clamp-2 text-sm'>
-                                    {concept.summary}
-                                </p>
-                                <div className='mt-3 flex items-center gap-2'>
-                                    <span className='bg-card-subtle-hover text-primary/60 rounded-full px-2 py-0.5 text-xs'>
-                                        {concept.category}
-                                    </span>
-                                    <FaStar className='h-3 w-3 text-amber-400' />
-                                </div>
-                            </motion.button>
-                        ))}
-                    </div>
+                                <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-4 w-4 transition-transform group-hover:translate-x-1' />
+                            </div>
+                            <h3 className='mb-1 text-lg font-semibold'>{concept.name}</h3>
+                            <p className='text-primary/60 mb-2 line-clamp-2 text-sm'>
+                                {concept.summary}
+                            </p>
+                            <div className='mt-3 flex items-center gap-2'>
+                                <span className='bg-card-subtle-hover text-primary/60 rounded-full px-2 py-0.5 text-xs'>
+                                    {concept.category}
+                                </span>
+                                <FaStar className='h-3 w-3 text-amber-400' />
+                            </div>
+                        </motion.button>
+                    ))}
                 </div>
             </Section>
 

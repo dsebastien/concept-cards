@@ -269,17 +269,15 @@ const UnexploredPage: React.FC = () => {
             </div>
 
             {/* Concepts Grid/List - Virtualized with window scrolling */}
-            <Section fullWidth className='px-6 py-6 pb-16 sm:px-10 md:px-16'>
-                <div className='mx-auto w-full max-w-[1800px]'>
-                    <VirtualizedConceptList
-                        concepts={unexploredConcepts}
-                        viewMode={viewMode}
-                        onShowDetails={handleShowDetails}
-                        onTagClick={handleTagClick}
-                        onCategoryClick={handleCategoryClick}
-                        isExplored={() => false}
-                    />
-                </div>
+            <Section className='py-6 pb-16'>
+                <VirtualizedConceptList
+                    concepts={unexploredConcepts}
+                    viewMode={viewMode}
+                    onShowDetails={handleShowDetails}
+                    onTagClick={handleTagClick}
+                    onCategoryClick={handleCategoryClick}
+                    isExplored={() => false}
+                />
             </Section>
 
             {/* Detail Modal */}

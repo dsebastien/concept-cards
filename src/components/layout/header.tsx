@@ -19,6 +19,8 @@ import {
 } from 'react-icons/fa'
 import type { NavLink } from '@/types/nav-link.intf'
 import ThemeToggle from '@/components/ui/theme-toggle'
+import { cn } from '@/lib/utils'
+import { PAGE_CONTAINER_WIDTH, PAGE_GUTTER_DESKTOP } from './page-container'
 
 // Links that are always visible (even on mobile, as icons)
 const alwaysVisibleLinks: NavLink[] = [
@@ -133,8 +135,14 @@ const Header: React.FC = () => {
     return (
         <>
             <header className='border-primary/10 bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-50 w-full border-b shadow-lg shadow-black/5 backdrop-blur-md'>
-                <nav className='mx-auto max-w-7xl'>
-                    <div className='flex h-16 items-center justify-between px-4 sm:h-20 sm:px-6 md:px-8 lg:px-12 xl:px-16'>
+                <nav className={PAGE_CONTAINER_WIDTH}>
+                    {/* From lg, the gutters match the page sections: the logo and the buttons line up with the content */}
+                    <div
+                        className={cn(
+                            'flex h-16 items-center justify-between px-4 sm:h-20 sm:px-6 md:px-8',
+                            PAGE_GUTTER_DESKTOP
+                        )}
+                    >
                         {/* Logo */}
                         <div className='flex items-center'>
                             <Link

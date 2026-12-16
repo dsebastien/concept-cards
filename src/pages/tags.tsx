@@ -238,57 +238,55 @@ const TagsPage: React.FC = () => {
             </Section>
 
             {/* Tags Grid */}
-            <Section fullWidth className='px-6 py-8 pb-16 sm:px-10 md:px-16'>
-                <div className='mx-auto w-full max-w-[1800px]'>
-                    {filteredTags.length === 0 ? (
-                        <div className='text-primary/60 py-12 text-center'>
-                            No tags found matching your search.
-                        </div>
-                    ) : (
-                        <div className='grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6'>
-                            {filteredTags.map((tag, index) => (
-                                <motion.button
-                                    key={tag.name}
-                                    initial={{ opacity: 0, y: 20 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.1 + index * 0.02 }}
-                                    onClick={() => handleShowDetails(tag)}
-                                    className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-6 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[index % cardColors.length]}`}
-                                >
-                                    <div className='mb-4 flex items-center justify-between'>
-                                        <div className='bg-card-subtle-hover flex h-12 w-12 items-center justify-center rounded-lg'>
-                                            <FaTag
-                                                className={`h-6 w-6 ${iconColors[index % iconColors.length]}`}
-                                            />
-                                        </div>
-                                        <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-4 w-4 transition-transform group-hover:translate-x-1' />
-                                    </div>
-                                    <h3 className='mb-1 text-lg font-semibold'>{tag.name}</h3>
-                                    <p className='text-primary/60 text-sm'>
-                                        {tag.count} concept{tag.count !== 1 ? 's' : ''}
-                                        <span className='text-primary/40 ml-1'>
-                                            ({tag.percentage.toFixed(1)}%)
-                                        </span>
-                                    </p>
-                                    {/* Progress bar */}
-                                    <div className='bg-card-subtle-hover mt-4 h-1 overflow-hidden rounded-full'>
-                                        <motion.div
-                                            initial={{ width: 0 }}
-                                            animate={{
-                                                width: `${Math.min(tag.percentage * 2, 100)}%`
-                                            }}
-                                            transition={{
-                                                delay: 0.3 + index * 0.02,
-                                                duration: 0.5
-                                            }}
-                                            className='bg-primary/20 h-full rounded-full'
+            <Section className='py-8 pb-16'>
+                {filteredTags.length === 0 ? (
+                    <div className='text-primary/60 py-12 text-center'>
+                        No tags found matching your search.
+                    </div>
+                ) : (
+                    <div className='xg:grid-cols-5 grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-8'>
+                        {filteredTags.map((tag, index) => (
+                            <motion.button
+                                key={tag.name}
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ delay: 0.1 + index * 0.02 }}
+                                onClick={() => handleShowDetails(tag)}
+                                className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-6 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[index % cardColors.length]}`}
+                            >
+                                <div className='mb-4 flex items-center justify-between'>
+                                    <div className='bg-card-subtle-hover flex h-12 w-12 items-center justify-center rounded-lg'>
+                                        <FaTag
+                                            className={`h-6 w-6 ${iconColors[index % iconColors.length]}`}
                                         />
                                     </div>
-                                </motion.button>
-                            ))}
-                        </div>
-                    )}
-                </div>
+                                    <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-4 w-4 transition-transform group-hover:translate-x-1' />
+                                </div>
+                                <h3 className='mb-1 text-lg font-semibold'>{tag.name}</h3>
+                                <p className='text-primary/60 text-sm'>
+                                    {tag.count} concept{tag.count !== 1 ? 's' : ''}
+                                    <span className='text-primary/40 ml-1'>
+                                        ({tag.percentage.toFixed(1)}%)
+                                    </span>
+                                </p>
+                                {/* Progress bar */}
+                                <div className='bg-card-subtle-hover mt-4 h-1 overflow-hidden rounded-full'>
+                                    <motion.div
+                                        initial={{ width: 0 }}
+                                        animate={{
+                                            width: `${Math.min(tag.percentage * 2, 100)}%`
+                                        }}
+                                        transition={{
+                                            delay: 0.3 + index * 0.02,
+                                            duration: 0.5
+                                        }}
+                                        className='bg-primary/20 h-full rounded-full'
+                                    />
+                                </div>
+                            </motion.button>
+                        ))}
+                    </div>
+                )}
             </Section>
 
             {/* Detail Modal */}
