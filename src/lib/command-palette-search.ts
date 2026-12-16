@@ -204,3 +204,21 @@ export function buildPaletteResults(
     )
     return results
 }
+
+/**
+ * Row indexes to render: the given indexes (ascending, as a virtual list gives
+ * them) plus the pinned index, in ascending order. The palette pins the row of
+ * the selected item, so that row stays in the DOM when it scrolls out of view.
+ */
+export function withPinnedIndex(
+    indexes: readonly number[],
+    pinnedIndex: number | undefined
+): number[] {
+    if (pinnedIndex === undefined || pinnedIndex < 0) return [...indexes]
+    const first = indexes[0]
+    const last = indexes[indexes.length - 1]
+    if (first === undefined || last === undefined) return [pinnedIndex]
+    if (pinnedIndex < first) return [pinnedIndex, ...indexes]
+    if (pinnedIndex > last) return [...indexes, pinnedIndex]
+    return [...indexes]
+}
