@@ -49,7 +49,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                     onKeyDown={handleKeyDown}
                     tabIndex={0}
                     role='button'
-                    aria-label={`View details for ${concept.name}`}
+                    aria-label={`View details for ${concept.name}${isExplored ? ' (explored)' : ''}`}
                 >
                     {/* Icon */}
                     <div className='bg-primary/10 group-hover:bg-primary/20 relative flex h-12 w-12 shrink-0 items-center justify-center rounded-lg transition-colors'>
@@ -132,7 +132,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                 onKeyDown={handleKeyDown}
                 tabIndex={0}
                 role='button'
-                aria-label={`View details for ${concept.name}`}
+                aria-label={`View details for ${concept.name}${isExplored ? ' (explored)' : ''}`}
             >
                 {/* Header */}
                 <div className='mb-2 flex shrink-0 items-start justify-between sm:mb-3'>
