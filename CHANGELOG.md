@@ -1,3 +1,9 @@
+## [12.19.1](https://github.com/dsebastien/concept-cards/compare/12.19.0...12.19.1) (2026-12-16)
+
+### Bug Fixes
+
+* **build:** make the commit hook and the build scripts work on Windows ([4be14d0](https://github.com/dsebastien/concept-cards/commit/4be14d02f627f23375c9e8180ded16b69f6f94f6))
+* **ui:** render only visible rows in the command palette ([a3ed536](https://github.com/dsebastien/concept-cards/commit/a3ed536758f698fc3fbf65ecca04c0843fb6174e)), closes [#73](https://github.com/dsebastien/concept-cards/issues/73)
 ## [12.19.0](https://github.com/dsebastien/concept-cards/compare/12.18.0...12.19.0) (2026-11-24)
 
 ### Features
