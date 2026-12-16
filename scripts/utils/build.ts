@@ -41,6 +41,10 @@ const result = await Bun.build({
     format: 'esm',
     splitting: true,
     minify: true,
+    // Without it, the bundle ships the development build of React, which is much slower
+    define: {
+        'process.env.NODE_ENV': JSON.stringify('production')
+    },
     sourcemap: 'external',
     naming: {
         entry: '[dir]/[name]-[hash].[ext]',
