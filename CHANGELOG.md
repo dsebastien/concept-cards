@@ -1,3 +1,11 @@
+## [12.20.2](https://github.com/dsebastien/concept-cards/compare/12.20.1...12.20.2) (2026-12-17)
+
+### Bug Fixes
+
+* **ui:** keep the footer on the graph page ([54982b9](https://github.com/dsebastien/concept-cards/commit/54982b996692ccae5af78b82a9039fb06dddf434)), closes [#82](https://github.com/dsebastien/concept-cards/issues/82)
+* **ui:** keep the graph page controls apart on small screens ([709ef19](https://github.com/dsebastien/concept-cards/commit/709ef19f020cbfa0b45ee910a399fb261a7ffe54)), closes [#82](https://github.com/dsebastien/concept-cards/issues/82)
+* **ui:** keep the graph zoom controls in the page above the sheet and from 600 to 768px ([afc0874](https://github.com/dsebastien/concept-cards/commit/afc08746bb51c882cacf64dd14fd18c04a232719)), closes [#82](https://github.com/dsebastien/concept-cards/issues/82)
+* **ui:** make the graph page exactly as high as the screen under the header ([b6a0022](https://github.com/dsebastien/concept-cards/commit/b6a0022d0ae2bd228b1ec0b76da596740353ca67)), closes [#82](https://github.com/dsebastien/concept-cards/issues/82)
 ## [12.20.1](https://github.com/dsebastien/concept-cards/compare/12.20.0...12.20.1) (2026-12-17)
 
 ### Bug Fixes
