@@ -102,6 +102,14 @@ const menuLinks: NavLink[] = [
     }
 ]
 
+const WEBSITE_URL = 'https://www.dsebastien.net'
+
+// Tiles of the overlay menu
+const MENU_TILE =
+    'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl p-4 text-center transition-all hover:scale-105 sm:gap-3 sm:p-6 md:p-5 lg:p-8'
+const MENU_TILE_ICON = 'text-2xl sm:text-3xl md:text-3xl lg:text-4xl'
+const MENU_TILE_LABEL = 'text-sm font-medium sm:text-base'
+
 const Header: React.FC = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false)
     const location = useLocation()
@@ -163,12 +171,13 @@ const Header: React.FC = () => {
 
                         {/* Navigation Links */}
                         <div className='flex items-center gap-1 sm:gap-2'>
-                            {/* Always visible links (icons on mobile, labels on xl) */}
+                            {/* Always visible links (icons on mobile, labels on xl).
+                                Under 400px they move into the menu, so the header fits the screen */}
                             {alwaysVisibleLinks.map((link) => (
                                 <Link
                                     key={link.to}
                                     to={link.to}
-                                    className={`flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors xl:w-auto xl:px-4 ${link.color}`}
+                                    className={`hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors min-[400px]:flex xl:w-auto xl:px-4 ${link.color}`}
                                     title={link.label}
                                 >
                                     {link.icon}
@@ -176,12 +185,12 @@ const Header: React.FC = () => {
                                 </Link>
                             ))}
 
-                            {/* Website Link - always visible */}
+                            {/* Website Link - in the menu under 400px */}
                             <a
-                                href='https://www.dsebastien.net'
+                                href={WEBSITE_URL}
                                 target='_blank'
                                 rel='noopener noreferrer'
-                                className='bg-primary/10 hover:bg-primary/20 flex h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors xl:w-auto xl:px-4'
+                                className='bg-primary/10 hover:bg-primary/20 hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors min-[400px]:flex xl:w-auto xl:px-4'
                                 title='DeveloPassion Website'
                             >
                                 <img
@@ -238,18 +247,40 @@ const Header: React.FC = () => {
                 >
                     {/* Grid on desktop, compact list on mobile */}
                     <div className='mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-4 lg:gap-6'>
+                        {/* The header hides these links under 400px: the menu shows them there */}
+                        {alwaysVisibleLinks.map((link) => (
+                            <Link
+                                key={link.to}
+                                to={link.to}
+                                className={`${MENU_TILE} min-[400px]:hidden ${link.color}`}
+                            >
+                                <span className={MENU_TILE_ICON}>{link.icon}</span>
+                                <span className={MENU_TILE_LABEL}>{link.label}</span>
+                            </Link>
+                        ))}
+                        <a
+                            href={WEBSITE_URL}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            className={`${MENU_TILE} bg-primary/10 hover:bg-primary/20 min-[400px]:hidden`}
+                        >
+                            <span className={MENU_TILE_ICON}>
+                                <img
+                                    src='/assets/images/developassion-logo.png'
+                                    alt=''
+                                    className='h-5 w-5 rounded-full object-contain'
+                                />
+                            </span>
+                            <span className={MENU_TILE_LABEL}>Website</span>
+                        </a>
                         {menuLinks.map((link) => (
                             <Link
                                 key={link.to}
                                 to={link.to}
-                                className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl p-4 text-center transition-all hover:scale-105 sm:gap-3 sm:p-6 md:p-5 lg:p-8 ${link.color}`}
+                                className={`${MENU_TILE} ${link.color}`}
                             >
-                                <span className='text-2xl sm:text-3xl md:text-3xl lg:text-4xl'>
-                                    {link.icon}
-                                </span>
-                                <span className='text-sm font-medium sm:text-base'>
-                                    {link.label}
-                                </span>
+                                <span className={MENU_TILE_ICON}>{link.icon}</span>
+                                <span className={MENU_TILE_LABEL}>{link.label}</span>
                             </Link>
                         ))}
                     </div>

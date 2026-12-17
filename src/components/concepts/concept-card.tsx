@@ -40,7 +40,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
             return (
                 <div
                     className={cn(
-                        'bg-background/50 border-primary/10 hover:border-secondary/50 group relative flex cursor-pointer items-center gap-4 rounded-xl border p-4 transition-all duration-200 hover:shadow-lg hover:shadow-black/10',
+                        'bg-background/50 border-primary/10 hover:border-secondary/50 group relative flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-all duration-200 hover:shadow-lg hover:shadow-black/10 sm:gap-4',
                         concept.featured && 'ring-secondary/30 ring-1',
                         // The accent border is 3px wider: the padding gives them back
                         isExplored && 'card-explored pl-[13px]'
@@ -73,9 +73,10 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                                     Explored
                                 </span>
                             )}
+                            {/* Under sm, the category goes below the summary: the title gets the width */}
                             <button
                                 onClick={(e) => handleCategoryClick(e, concept.category)}
-                                className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary max-w-[120px] shrink-0 cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors'
+                                className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary hidden max-w-[120px] shrink-0 cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors sm:block'
                             >
                                 {concept.category}
                             </button>
@@ -89,6 +90,12 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                         >
                             {concept.summary}
                         </p>
+                        <button
+                            onClick={(e) => handleCategoryClick(e, concept.category)}
+                            className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary mt-1 block max-w-full cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors sm:hidden'
+                        >
+                            {concept.category}
+                        </button>
                     </div>
 
                     {/* Tags */}
@@ -104,8 +111,8 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                         ))}
                     </div>
 
-                    {/* Actions */}
-                    <div className='flex shrink-0 gap-2'>
+                    {/* Actions - the whole card opens the details: the icon is hidden under sm */}
+                    <div className='hidden shrink-0 gap-2 sm:flex'>
                         <span
                             className='text-primary/60 hover:text-secondary rounded-lg p-2 transition-colors'
                             title='View details'
