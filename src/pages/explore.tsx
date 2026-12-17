@@ -1,5 +1,6 @@
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router'
+import { FaGlobe } from 'react-icons/fa'
 import { concepts, categories } from '@/data/index'
 import { buildGraphData, getNeighborhood, findConceptNodes } from '@/lib/graph-utils'
 import { useExploredConcepts } from '@/hooks/use-explored-concepts'
@@ -391,14 +392,18 @@ const ExplorePage: React.FC = () => {
                 image={getPageSocialImage('explore')}
             />
 
-            {/* Back to global view button when in local view */}
+            {/* Back to global view button when in local view.
+                Small screens: an icon in the top-right corner, above the zoom controls,
+                so that it does not cover the search field of the controls panel. */}
             {isLocalView && (
                 <button
                     onClick={handleBackToGlobal}
-                    className='bg-surface/90 text-primary/70 border-primary/10 hover:text-primary absolute z-20 cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium shadow-lg backdrop-blur-sm transition-colors'
-                    style={{ top: '0.75rem', left: '50%', transform: 'translateX(-50%)' }}
+                    className='bg-surface/90 text-primary/70 border-primary/10 hover:text-primary absolute top-2 right-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border text-xs font-medium shadow-lg backdrop-blur-sm transition-colors sm:top-3 sm:right-auto sm:left-1/2 sm:h-auto sm:w-auto sm:-translate-x-1/2 sm:px-3 sm:py-1.5'
+                    aria-label='Global View'
+                    title='Global View'
                 >
-                    Global View
+                    <FaGlobe className='h-3.5 w-3.5 sm:hidden' aria-hidden='true' />
+                    <span className='hidden sm:inline'>Global View</span>
                 </button>
             )}
 
@@ -438,6 +443,7 @@ const ExplorePage: React.FC = () => {
                 exploredFilter={exploredFilter}
                 exploredCount={exploredCount}
                 onSetExploredFilter={handleSetExploredFilter}
+                bottomSheetOpen={!!selectedConcept}
             />
 
             <GraphZoomControls canvasRef={canvasRef} sidePanelOpen={!!selectedConcept} />
