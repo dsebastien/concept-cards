@@ -124,10 +124,13 @@ const GraphControls: React.FC<GraphControlsProps> = ({
     }, [allTagsWithCounts, tagSearch, selectedTags])
 
     return (
-        // The bottom sheet is at most 45vh high in a page of 100vh - 4rem: when it is
-        // open on small screens, the panel stops 0.5rem above it (55vh - 4rem - 1rem).
+        // When the bottom sheet is open on small screens, the panel stops 0.5rem above the
+        // highest sheet: the page height minus --sheet-max-h (set on the page container),
+        // minus the 0.5rem top offset and the 0.5rem gap. On a short screen (a phone held
+        // sideways) the filter part keeps at least 3rem and the whole panel scrolls.
+        // Narrow (15rem) under 768px, so that the zoom controls fit at its right.
         <div
-            className={`border-primary/10 bg-surface/90 absolute z-10 flex max-h-[calc(100%-1rem)] w-60 flex-col rounded-xl border shadow-lg backdrop-blur-sm sm:w-72 ${bottomSheetOpen ? 'max-sm:max-h-[calc(55vh-5rem)]' : ''}`}
+            className={`border-primary/10 bg-surface/90 absolute z-10 flex max-h-[calc(100%-1rem)] w-60 flex-col rounded-xl border shadow-lg backdrop-blur-sm min-[48rem]:w-72 ${bottomSheetOpen ? 'max-sm:max-h-[calc(100%-var(--sheet-max-h)-1rem)] max-sm:overflow-y-auto' : ''}`}
             style={{ top: '0.5rem', left: '0.5rem' }}
         >
             {/* Search */}
@@ -163,7 +166,7 @@ const GraphControls: React.FC<GraphControlsProps> = ({
             </div>
 
             {/* Scrollable filter sections */}
-            <div className='flex-1 overflow-y-auto'>
+            <div className={`flex-1 overflow-y-auto ${bottomSheetOpen ? 'max-sm:min-h-12' : ''}`}>
                 {/* Featured toggle */}
                 <button
                     onClick={onToggleFeatured}
