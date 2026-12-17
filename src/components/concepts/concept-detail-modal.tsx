@@ -893,11 +893,12 @@ const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({
                                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                                     className='max-h-[90vh] overflow-auto'
                                 >
-                                    {/* Header. Its top corners follow the inner corners of the modal (16px
-                                        radius minus the 1px border), so the explored accent curves with them */}
+                                    {/* Header. Its top-left corner follows the inner corner of the modal (its
+                                        radius minus the 1px border), so the explored accent curves with it.
+                                        The top-right corner stays square: a scrollbar can sit there */}
                                     <div
                                         className={cn(
-                                            'border-primary/10 bg-background/95 sticky top-0 z-10 flex items-start justify-between rounded-t-[15px] border-b p-6 backdrop-blur-md',
+                                            'border-primary/10 bg-background/95 sticky top-0 z-10 flex items-start justify-between rounded-tl-[calc(var(--radius-2xl)-1px)] border-b p-6 backdrop-blur-md',
                                             currentConceptExplored &&
                                                 'explored-accent explored-tint'
                                         )}
