@@ -1,3 +1,20 @@
+## [12.20.1](https://github.com/dsebastien/concept-cards/compare/12.20.0...12.20.1) (2026-12-17)
+
+### Bug Fixes
+
+* **ui:** align page titles with the grid on wide screens ([babaec4](https://github.com/dsebastien/concept-cards/commit/babaec407c0a65ea44a949459a1a83f97bc0c42f))
+* **ui:** bring every card text to a 4.5:1 contrast ([c5f8dbd](https://github.com/dsebastien/concept-cards/commit/c5f8dbda7b2c112defcbc231fd06814b59db17d3)), closes [#78](https://github.com/dsebastien/concept-cards/issues/78)
+* **ui:** bring the remaining small texts to a 4.5:1 contrast ([91c7de0](https://github.com/dsebastien/concept-cards/commit/91c7de05fac4f5f8c03d1cc8ea3b8d08a957c5ac))
+* **ui:** fit the header and the list cards on small screens ([5f68968](https://github.com/dsebastien/concept-cards/commit/5f6896867f7d68cfd72b99b180bd856e5b616873)), closes [#77](https://github.com/dsebastien/concept-cards/issues/77)
+* **ui:** keep the card title underline inside its box, also on keyboard focus ([4063909](https://github.com/dsebastien/concept-cards/commit/4063909c76ed98b4438d45b2654392dacf9236b1))
+* **ui:** keep the footer link columns together on wide screens ([ef2bc4a](https://github.com/dsebastien/concept-cards/commit/ef2bc4a5572e21deb911fca63c62436f2dd51c66))
+* **ui:** line up the blocks under the page titles with the grid ([79afdb5](https://github.com/dsebastien/concept-cards/commit/79afdb50c94ae8a87186854500c1990b3b5907d0))
+* **ui:** measure list rows so a larger root font cannot overlap them ([8cc6791](https://github.com/dsebastien/concept-cards/commit/8cc6791c8309f91389805d2dcdf281ddffad18c8))
+* **ui:** round only the top-left corner of the modal header ([1e474a2](https://github.com/dsebastien/concept-cards/commit/1e474a20a60ffbedebb524847b67e23da83325c6))
+* **ui:** round the modal header so the explored accent follows the corner ([8807eb7](https://github.com/dsebastien/concept-cards/commit/8807eb7f018673256b6908879a09d93c564e7f81))
+* **ui:** scale the header breakpoint with the root font size ([56248b0](https://github.com/dsebastien/concept-cards/commit/56248b06e06e0f7286b834178835800456fb92d2))
+* **ui:** scale the list row estimate with the root font, without measuring rows ([23c5182](https://github.com/dsebastien/concept-cards/commit/23c51823f5b9e05c09a30ceccce633105435f93f))
+* **ui:** use one explored style on every page ([c33e857](https://github.com/dsebastien/concept-cards/commit/c33e85797634485e6d73abafb5a273c122776ba3))
 ## [12.20.0](https://github.com/dsebastien/concept-cards/compare/12.19.2...12.20.0) (2026-12-16)
 
 ### Features
