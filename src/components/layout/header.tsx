@@ -143,7 +143,9 @@ const Header: React.FC = () => {
     return (
         <>
             <header className='border-primary/10 bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-50 w-full border-b shadow-lg shadow-black/5 backdrop-blur-md'>
-                <nav className={PAGE_CONTAINER_WIDTH}>
+                {/* Container: the buttons move into the menu when the header is narrower than 25rem.
+                    A container query measures rem with the root font size, so the move scales with it */}
+                <nav className={cn(PAGE_CONTAINER_WIDTH, '@container')}>
                     {/* From lg, the gutters match the page sections: the logo and the buttons line up with the content */}
                     <div
                         className={cn(
@@ -172,12 +174,12 @@ const Header: React.FC = () => {
                         {/* Navigation Links */}
                         <div className='flex items-center gap-1 sm:gap-2'>
                             {/* Always visible links (icons on mobile, labels on xl).
-                                Under 400px they move into the menu, so the header fits the screen */}
+                                Under 25rem they move into the menu, so the header fits the screen */}
                             {alwaysVisibleLinks.map((link) => (
                                 <Link
                                     key={link.to}
                                     to={link.to}
-                                    className={`hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors min-[400px]:flex xl:w-auto xl:px-4 ${link.color}`}
+                                    className={`hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors xl:w-auto xl:px-4 @min-[25rem]:flex ${link.color}`}
                                     title={link.label}
                                 >
                                     {link.icon}
@@ -185,12 +187,12 @@ const Header: React.FC = () => {
                                 </Link>
                             ))}
 
-                            {/* Website Link - in the menu under 400px */}
+                            {/* Website Link - in the menu under 25rem */}
                             <a
                                 href={WEBSITE_URL}
                                 target='_blank'
                                 rel='noopener noreferrer'
-                                className='bg-primary/10 hover:bg-primary/20 hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors min-[400px]:flex xl:w-auto xl:px-4'
+                                className='bg-primary/10 hover:bg-primary/20 hidden h-10 w-10 cursor-pointer items-center justify-center gap-2 rounded-lg transition-colors xl:w-auto xl:px-4 @min-[25rem]:flex'
                                 title='DeveloPassion Website'
                             >
                                 <img
@@ -224,7 +226,7 @@ const Header: React.FC = () => {
 
             {/* Fullscreen Overlay Menu */}
             <div
-                className={`bg-background/98 fixed inset-0 z-40 flex flex-col backdrop-blur-md transition-all duration-300 ${
+                className={`bg-background/98 @container fixed inset-0 z-40 flex flex-col backdrop-blur-md transition-all duration-300 ${
                     isMenuOpen ? 'visible opacity-100' : 'pointer-events-none invisible opacity-0'
                 }`}
                 style={{ top: '64px' }}
@@ -247,12 +249,12 @@ const Header: React.FC = () => {
                 >
                     {/* Grid on desktop, compact list on mobile */}
                     <div className='mx-auto grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:gap-4 lg:gap-6'>
-                        {/* The header hides these links under 400px: the menu shows them there */}
+                        {/* The header hides these links under 25rem: the menu shows them there */}
                         {alwaysVisibleLinks.map((link) => (
                             <Link
                                 key={link.to}
                                 to={link.to}
-                                className={`${MENU_TILE} min-[400px]:hidden ${link.color}`}
+                                className={`${MENU_TILE} @min-[25rem]:hidden ${link.color}`}
                             >
                                 <span className={MENU_TILE_ICON}>{link.icon}</span>
                                 <span className={MENU_TILE_LABEL}>{link.label}</span>
@@ -262,7 +264,7 @@ const Header: React.FC = () => {
                             href={WEBSITE_URL}
                             target='_blank'
                             rel='noopener noreferrer'
-                            className={`${MENU_TILE} bg-primary/10 hover:bg-primary/20 min-[400px]:hidden`}
+                            className={`${MENU_TILE} bg-primary/10 hover:bg-primary/20 @min-[25rem]:hidden`}
                         >
                             <span className={MENU_TILE_ICON}>
                                 <img
