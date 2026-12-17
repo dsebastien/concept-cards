@@ -422,7 +422,7 @@ const CommandItem: React.FC<CommandItemProps> = memo(
                         )}
                     </div>
                     {item.subtitle && (
-                        <div className='text-primary/50 truncate text-sm'>{item.subtitle}</div>
+                        <div className='text-primary/75 truncate text-sm'>{item.subtitle}</div>
                     )}
                 </div>
                 {item.type === 'concept' && (
