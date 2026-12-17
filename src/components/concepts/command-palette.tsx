@@ -396,21 +396,17 @@ const CommandItem: React.FC<CommandItemProps> = memo(
                 className={cn(
                     'group flex min-h-16 cursor-pointer items-center gap-3 rounded-lg px-3 py-2 transition-colors',
                     isSelected ? 'bg-secondary/20' : 'hover:bg-primary/5',
-                    isExplored && 'bg-success-subtle'
+                    // Explored: the left accent always, the tint only when the row is not selected,
+                    // so the selection color stays clear
+                    isExplored && 'explored-accent',
+                    isExplored && !isSelected && 'explored-tint'
                 )}
                 onMouseMove={(e) => onPointerMove(itemIndex, e.clientX, e.clientY)}
                 onClick={() => onActivate(item)}
                 role='option'
                 aria-selected={isSelected}
             >
-                <div
-                    className={cn(
-                        'relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors',
-                        isExplored
-                            ? 'bg-success bg-success-hover'
-                            : 'bg-primary/5 group-hover:bg-secondary/10'
-                    )}
-                >
+                <div className='bg-primary/5 group-hover:bg-secondary/10 relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors'>
                     <ItemIcon item={item} />
                     {isExplored && (
                         <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-3.5 w-3.5' />
@@ -420,7 +416,7 @@ const CommandItem: React.FC<CommandItemProps> = memo(
                     <div className='flex items-center gap-2'>
                         <span className='truncate font-medium'>{item.title}</span>
                         {isExplored && (
-                            <span className='bg-success text-success shrink-0 rounded-full px-1.5 py-0.5 text-xs'>
+                            <span className='text-explored-label shrink-0 text-xs font-semibold'>
                                 Explored
                             </span>
                         )}

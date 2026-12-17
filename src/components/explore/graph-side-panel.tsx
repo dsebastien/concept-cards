@@ -124,15 +124,11 @@ function PanelContent({
             {/* Header */}
             <div
                 className={`flex items-start justify-between gap-2 p-3 pb-1 sm:p-4 sm:pb-2 ${
-                    explored ? 'bg-success-subtle' : ''
+                    explored ? 'explored-accent explored-tint' : ''
                 }`}
             >
                 <div className='flex items-center gap-2 sm:gap-3'>
-                    <div
-                        className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${
-                            explored ? 'bg-success' : 'bg-primary/10'
-                        }`}
-                    >
+                    <div className='bg-primary/10 relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl'>
                         <ConceptIcon icon={concept.icon} category={concept.category} size='lg' />
                         {explored && (
                             <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-4 w-4' />
@@ -142,8 +138,7 @@ function PanelContent({
                         <div className='flex items-center gap-1.5'>
                             <h2 className='text-base leading-tight font-bold'>{concept.name}</h2>
                             {explored && (
-                                <span className='bg-success text-success flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px]'>
-                                    <FaCheckCircle className='h-2 w-2' />
+                                <span className='text-explored-label shrink-0 text-xs font-semibold'>
                                     Explored
                                 </span>
                             )}
@@ -218,7 +213,7 @@ function PanelContent({
                                         onClick={() => onNavigateToConcept(relId)}
                                         className={`flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition-colors ${
                                             relExplored
-                                                ? 'border-success bg-success text-success bg-success-hover'
+                                                ? 'chip-explored'
                                                 : 'border-secondary/20 bg-secondary/10 text-secondary-text hover:bg-secondary/20'
                                         }`}
                                     >
