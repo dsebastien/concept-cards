@@ -181,9 +181,11 @@ const Footer: React.FC = () => {
                     'pt-12 pb-20 sm:pt-16 sm:pb-24 md:pt-20 md:pb-28 lg:pt-24 lg:pb-32'
                 )}
             >
-                <div className='grid grid-cols-1 gap-10 sm:gap-12 md:grid-cols-2 lg:grid-cols-4 lg:gap-12'>
+                {/* From lg, the brand block sits at the left edge and the link columns stay
+                    together at the right edge: on wide screens they do not spread apart */}
+                <div className='grid grid-cols-1 gap-10 sm:gap-12 md:grid-cols-2 lg:flex lg:justify-between lg:gap-12'>
                     {/* Logo and Description */}
-                    <div className='flex flex-col gap-4'>
+                    <div className='flex flex-col gap-4 lg:max-w-xs'>
                         <Link to='/' className='flex cursor-pointer items-center gap-3'>
                             <div className='bg-secondary/10 flex h-10 w-10 items-center justify-center rounded-full'>
                                 <FaBrain className='text-secondary h-5 w-5' />
@@ -210,173 +212,180 @@ const Footer: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Explore */}
-                    <div>
-                        <h3 className='mb-4 font-semibold'>Explore</h3>
-                        <ul className='space-y-2 text-sm'>
-                            <li>
-                                <Link
-                                    to='/featured'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaStar className='h-4 w-4' />
-                                    Featured
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/unexplored'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaCompass className='h-4 w-4' />
-                                    Unexplored
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/random'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaDice className='h-4 w-4' />
-                                    Random Concept
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/categories'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaFolder className='h-4 w-4' />
-                                    Categories
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/tags'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaTag className='h-4 w-4' />
-                                    Tags
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/explore'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaProjectDiagram className='h-4 w-4' />
-                                    Explore Graph
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/statistics'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaChartBar className='h-4 w-4' />
-                                    Statistics
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/history'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaHistory className='h-4 w-4' />
-                                    History
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Content */}
-                    <div>
-                        <h3 className='mb-4 font-semibold'>Content</h3>
-                        <ul className='space-y-2 text-sm'>
-                            <li>
-                                <Link
-                                    to='/books'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaBook className='h-4 w-4' />
-                                    Books
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/articles'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaNewspaper className='h-4 w-4' />
-                                    Articles
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/references'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaLink className='h-4 w-4' />
-                                    References
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/notes'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaStickyNote className='h-4 w-4' />
-                                    Notes
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/disclaimer'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaFileContract className='h-4 w-4' />
-                                    Disclaimer
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/contributing'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaCodeBranch className='h-4 w-4' />
-                                    Contributing
-                                </Link>
-                            </li>
-                            <li>
-                                <Link
-                                    to='/changelog'
-                                    className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
-                                >
-                                    <FaClipboardList className='h-4 w-4' />
-                                    Changelog
-                                </Link>
-                            </li>
-                        </ul>
-                    </div>
-
-                    {/* Resources */}
-                    <div>
-                        <h3 className='mb-4 font-semibold'>Resources</h3>
-                        <ul className='space-y-2 text-sm'>
-                            {resourcesData.resources.map((resource) => (
-                                <li key={resource.url}>
-                                    <a
-                                        href={resource.url}
-                                        target='_blank'
-                                        rel='noopener noreferrer'
-                                        className='text-primary/70 hover:text-secondary flex cursor-pointer items-center gap-2 transition-colors'
+                    {/* Link columns: grid items under lg, one group from lg */}
+                    <div className='contents lg:flex lg:gap-20'>
+                        {/* Explore */}
+                        <div>
+                            <h3 className='mb-4 font-semibold'>Explore</h3>
+                            <ul className='space-y-2 text-sm'>
+                                <li>
+                                    <Link
+                                        to='/featured'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
                                     >
-                                        <ConceptIcon icon={resource.icon} category='' size='sm' />
-                                        {resource.name}
-                                    </a>
+                                        <FaStar className='h-4 w-4' />
+                                        Featured
+                                    </Link>
                                 </li>
-                            ))}
-                        </ul>
+                                <li>
+                                    <Link
+                                        to='/unexplored'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaCompass className='h-4 w-4' />
+                                        Unexplored
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/random'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaDice className='h-4 w-4' />
+                                        Random Concept
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/categories'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaFolder className='h-4 w-4' />
+                                        Categories
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/tags'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaTag className='h-4 w-4' />
+                                        Tags
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/explore'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaProjectDiagram className='h-4 w-4' />
+                                        Explore Graph
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/statistics'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaChartBar className='h-4 w-4' />
+                                        Statistics
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/history'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaHistory className='h-4 w-4' />
+                                        History
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Content */}
+                        <div>
+                            <h3 className='mb-4 font-semibold'>Content</h3>
+                            <ul className='space-y-2 text-sm'>
+                                <li>
+                                    <Link
+                                        to='/books'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaBook className='h-4 w-4' />
+                                        Books
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/articles'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaNewspaper className='h-4 w-4' />
+                                        Articles
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/references'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaLink className='h-4 w-4' />
+                                        References
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/notes'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaStickyNote className='h-4 w-4' />
+                                        Notes
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/disclaimer'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaFileContract className='h-4 w-4' />
+                                        Disclaimer
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/contributing'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaCodeBranch className='h-4 w-4' />
+                                        Contributing
+                                    </Link>
+                                </li>
+                                <li>
+                                    <Link
+                                        to='/changelog'
+                                        className='text-primary/70 hover:text-secondary inline-flex cursor-pointer items-center gap-2 transition-colors'
+                                    >
+                                        <FaClipboardList className='h-4 w-4' />
+                                        Changelog
+                                    </Link>
+                                </li>
+                            </ul>
+                        </div>
+
+                        {/* Resources */}
+                        <div>
+                            <h3 className='mb-4 font-semibold'>Resources</h3>
+                            <ul className='space-y-2 text-sm'>
+                                {resourcesData.resources.map((resource) => (
+                                    <li key={resource.url}>
+                                        <a
+                                            href={resource.url}
+                                            target='_blank'
+                                            rel='noopener noreferrer'
+                                            className='text-primary/70 hover:text-secondary flex cursor-pointer items-center gap-2 transition-colors'
+                                        >
+                                            <ConceptIcon
+                                                icon={resource.icon}
+                                                category=''
+                                                size='sm'
+                                            />
+                                            {resource.name}
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
                 </div>
 
