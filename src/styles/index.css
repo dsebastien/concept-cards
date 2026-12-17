@@ -69,7 +69,8 @@
     --theme-success-bg: rgba(22, 163, 74, 0.15); /* green-600/15 */
     --theme-success-border: rgba(22, 163, 74, 0.3); /* green-600/30 */
 
-    /* Explored concept cards: tint behind the left accent, and label color (6:1 on the tint) */
+    /* Explored items: tint behind the left accent, and label color (4.6:1 or more on the tint, also
+       over the colored history cards and a selected palette row) */
     --theme-explored-bg: rgba(22, 163, 74, 0.1); /* green-600/10 */
     --theme-explored-label: #166534; /* green-800 */
 
