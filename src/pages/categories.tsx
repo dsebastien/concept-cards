@@ -2,6 +2,8 @@ import { useMemo, useCallback } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FaFolder, FaArrowLeft, FaArrowRight } from 'react-icons/fa'
 import Section from '@/components/ui/section'
+import { NARROW_COLUMN, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
+import { cn } from '@/lib/utils'
 import { AnimatedPage, AnimatedHero, motion } from '@/components/ui/animated'
 import AnimatedCounter from '@/components/ui/animated-counter'
 import { conceptsData } from '@/data'
@@ -74,7 +76,7 @@ const CategoriesPage: React.FC = () => {
         <AnimatedPage>
             {/* Header */}
             <Section className='pt-16 pb-8 sm:pt-24 sm:pb-12'>
-                <AnimatedHero className='max-w-4xl'>
+                <AnimatedHero className={NARROW_COLUMN}>
                     <Link
                         to='/'
                         className='text-primary/70 hover:text-secondary mb-6 inline-flex cursor-pointer items-center gap-2 text-sm transition-colors'
@@ -97,32 +99,34 @@ const CategoriesPage: React.FC = () => {
             </Section>
 
             {/* Stats */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className='mx-auto max-w-4xl px-6 py-4 sm:px-10 md:px-16 lg:px-20 xl:px-32'
-            >
-                <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
-                    <div className='text-center'>
-                        <AnimatedCounter
-                            value={categoryData.totalCategories}
-                            delay={0.3}
-                            className='text-2xl font-bold text-blue-400'
-                        />
-                        <div className='text-primary/60 text-sm'>Categories</div>
+            <div className={PAGE_COLUMN_WRAPPER}>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className={cn(NARROW_COLUMN, 'px-6 py-4 sm:px-10 md:px-16 lg:px-0')}
+                >
+                    <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
+                        <div className='text-center'>
+                            <AnimatedCounter
+                                value={categoryData.totalCategories}
+                                delay={0.3}
+                                className='text-2xl font-bold text-blue-400'
+                            />
+                            <div className='text-primary/60 text-sm'>Categories</div>
+                        </div>
+                        <div className='bg-primary/20 h-8 w-px' />
+                        <div className='text-center'>
+                            <AnimatedCounter
+                                value={categoryData.totalConcepts}
+                                delay={0.4}
+                                className='text-secondary text-2xl font-bold'
+                            />
+                            <div className='text-primary/60 text-sm'>Total Concepts</div>
+                        </div>
                     </div>
-                    <div className='bg-primary/20 h-8 w-px' />
-                    <div className='text-center'>
-                        <AnimatedCounter
-                            value={categoryData.totalConcepts}
-                            delay={0.4}
-                            className='text-secondary text-2xl font-bold'
-                        />
-                        <div className='text-primary/60 text-sm'>Total Concepts</div>
-                    </div>
-                </div>
-            </motion.div>
+                </motion.div>
+            </div>
 
             {/* Categories Grid */}
             <Section className='py-8 pb-16'>

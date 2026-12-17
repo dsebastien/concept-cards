@@ -16,3 +16,15 @@ export const PAGE_GUTTER_DESKTOP = 'lg:px-20 xg:px-16 xl:px-24'
 
 /** Full container: width limit and side gutters */
 export const PAGE_CONTAINER = `${PAGE_CONTAINER_WIDTH} ${PAGE_GUTTER_MOBILE} ${PAGE_GUTTER_DESKTOP}`
+
+/**
+ * Wrapper for a block placed outside a page section: from the `lg` breakpoint it gets the width
+ * limit and the gutters of the page container, so the block inside can line up with the grid
+ */
+export const PAGE_COLUMN_WRAPPER = `${PAGE_CONTAINER_WIDTH} ${PAGE_GUTTER_DESKTOP}`
+
+/**
+ * Narrow column (896px) for the title, stats and search blocks of the list pages: centered under
+ * the `lg` breakpoint, at the left edge of the page content (the edge of the grid) from `lg`
+ */
+export const NARROW_COLUMN = 'mx-auto max-w-4xl lg:mx-0'
