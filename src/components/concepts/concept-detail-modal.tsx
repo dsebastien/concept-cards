@@ -23,6 +23,7 @@ import { backdropVariants, scaleFadeVariants } from '@/lib/animations'
 import ConceptIcon from '@/components/concepts/concept-icon'
 import Markdown from '@/components/ui/markdown'
 import { MetaTags, getConceptSocialImage } from '@/components/layout/meta-tags'
+import { cn } from '@/lib/utils'
 import type { ConceptDetailModalProps } from '@/types/concept-detail-modal-props.intf'
 import type { Reference } from '@/types/reference.intf'
 import type { Book } from '@/types/book.intf'
@@ -892,13 +893,14 @@ const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({
                                     transition={{ duration: 0.25, ease: 'easeInOut' }}
                                     className='max-h-[90vh] overflow-auto'
                                 >
-                                    {/* Header */}
+                                    {/* Header. Its top corners follow the inner corners of the modal (16px
+                                        radius minus the 1px border), so the explored accent curves with them */}
                                     <div
-                                        className={`sticky top-0 z-10 flex items-start justify-between border-b p-6 backdrop-blur-md ${
-                                            currentConceptExplored
-                                                ? 'border-primary/10 bg-background/95 explored-accent explored-tint'
-                                                : 'border-primary/10 bg-background/95'
-                                        }`}
+                                        className={cn(
+                                            'border-primary/10 bg-background/95 sticky top-0 z-10 flex items-start justify-between rounded-t-[15px] border-b p-6 backdrop-blur-md',
+                                            currentConceptExplored &&
+                                                'explored-accent explored-tint'
+                                        )}
                                     >
                                         <div className='flex items-center gap-4'>
                                             <div className='bg-primary/10 relative flex h-16 w-16 items-center justify-center rounded-xl'>
