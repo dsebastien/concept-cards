@@ -28,9 +28,10 @@ const GraphZoomControls: React.FC<GraphZoomControlsProps> = ({
         'flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-surface/90 backdrop-blur-sm border border-primary/10 text-primary/70 hover:text-primary hover:bg-surface transition-colors shadow-sm'
 
     return (
+        // Small screens: when the bottom sheet (at most 45vh high) is open, the controls
+        // sit 0.5rem above it instead of in the vertical middle, where the sheet covers them.
         <div
-            className={`absolute right-2 z-30 flex flex-col gap-1.5 transition-all duration-300 ${sidePanelOpen ? 'sm:right-[21rem] lg:right-[25rem]' : ''}`}
-            style={{ top: '50%', transform: 'translateY(-50%)' }}
+            className={`absolute top-1/2 right-2 z-30 flex -translate-y-1/2 flex-col gap-1.5 transition-all duration-300 ${sidePanelOpen ? 'max-sm:top-auto max-sm:bottom-[calc(45vh+0.5rem)] max-sm:translate-y-0 sm:right-[21rem] lg:right-[25rem]' : ''}`}
         >
             <button
                 onClick={handleZoomIn}

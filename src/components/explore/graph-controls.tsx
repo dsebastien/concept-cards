@@ -42,6 +42,8 @@ interface GraphControlsProps {
     exploredFilter: ExploredFilter
     exploredCount: number
     onSetExploredFilter: (filter: ExploredFilter) => void
+    // Small screens: the bottom sheet of the selected concept is open
+    bottomSheetOpen?: boolean
 }
 
 const CONNECTION_PRESETS = [
@@ -80,7 +82,8 @@ const GraphControls: React.FC<GraphControlsProps> = ({
     onSetMinConnections,
     exploredFilter,
     exploredCount,
-    onSetExploredFilter
+    onSetExploredFilter,
+    bottomSheetOpen = false
 }) => {
     const [isCategoriesExpanded, setIsCategoriesExpanded] = useState(false)
     const [isTagsExpanded, setIsTagsExpanded] = useState(false)
@@ -121,9 +124,11 @@ const GraphControls: React.FC<GraphControlsProps> = ({
     }, [allTagsWithCounts, tagSearch, selectedTags])
 
     return (
+        // The bottom sheet is at most 45vh high in a page of 100vh - 4rem: when it is
+        // open on small screens, the panel stops 0.5rem above it (55vh - 4rem - 1rem).
         <div
-            className='border-primary/10 bg-surface/90 absolute z-10 flex w-60 flex-col rounded-xl border shadow-lg backdrop-blur-sm sm:w-72'
-            style={{ top: '0.5rem', left: '0.5rem', maxHeight: 'calc(100% - 1rem)' }}
+            className={`border-primary/10 bg-surface/90 absolute z-10 flex max-h-[calc(100%-1rem)] w-60 flex-col rounded-xl border shadow-lg backdrop-blur-sm sm:w-72 ${bottomSheetOpen ? 'max-sm:max-h-[calc(55vh-5rem)]' : ''}`}
+            style={{ top: '0.5rem', left: '0.5rem' }}
         >
             {/* Search */}
             <div className='p-2 sm:p-3'>
