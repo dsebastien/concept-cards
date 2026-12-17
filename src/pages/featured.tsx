@@ -2,7 +2,11 @@ import { useMemo, useCallback, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FaStar, FaArrowLeft, FaArrowRight } from 'react-icons/fa'
 import Section from '@/components/ui/section'
-import { NARROW_COLUMN, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
+import {
+    NARROW_COLUMN,
+    NARROW_COLUMN_WITH_GUTTERS,
+    PAGE_COLUMN_WRAPPER
+} from '@/components/layout/page-container'
 import { cn } from '@/lib/utils'
 import { AnimatedPage, AnimatedHero, motion } from '@/components/ui/animated'
 import AnimatedCounter from '@/components/ui/animated-counter'
@@ -144,7 +148,7 @@ const FeaturedPage: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className={cn(NARROW_COLUMN, 'px-6 py-4 sm:px-10 md:px-16 lg:px-0')}
+                    className={cn(NARROW_COLUMN_WITH_GUTTERS, 'py-4')}
                 >
                     <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
                         <div className='text-center'>

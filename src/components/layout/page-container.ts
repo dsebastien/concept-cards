@@ -28,3 +28,9 @@ export const PAGE_COLUMN_WRAPPER = `${PAGE_CONTAINER_WIDTH} ${PAGE_GUTTER_DESKTO
  * the `lg` breakpoint, at the left edge of the page content (the edge of the grid) from `lg`
  */
 export const NARROW_COLUMN = 'mx-auto max-w-4xl lg:mx-0'
+
+/**
+ * Narrow column placed in PAGE_COLUMN_WRAPPER, outside a page section: it has the mobile gutters
+ * under the `lg` breakpoint, and none from `lg`, where the wrapper has the desktop gutters
+ */
+export const NARROW_COLUMN_WITH_GUTTERS = `${NARROW_COLUMN} ${PAGE_GUTTER_MOBILE} lg:px-0`
