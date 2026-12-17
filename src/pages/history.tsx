@@ -232,10 +232,10 @@ const HistoryPage: React.FC = () => {
                                         <h3 className='mb-1 line-clamp-1 text-base font-semibold'>
                                             {concept.name}
                                         </h3>
-                                        <p className='text-primary/60 mb-2 line-clamp-2 text-xs'>
+                                        <p className='text-primary/80 mb-2 line-clamp-2 text-xs'>
                                             {concept.summary}
                                         </p>
-                                        <span className='bg-card-subtle-hover text-primary/60 rounded-full px-2 py-0.5 text-xs'>
+                                        <span className='bg-card-subtle-hover text-primary/90 rounded-full px-2 py-0.5 text-xs'>
                                             {concept.category}
                                         </span>
                                     </button>
