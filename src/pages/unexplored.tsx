@@ -9,7 +9,7 @@ import ConceptDetailModal from '@/components/concepts/concept-detail-modal'
 import { conceptsData } from '@/data'
 import { useExploredConcepts } from '@/hooks/use-explored-concepts'
 import { cn } from '@/lib/utils'
-import { NARROW_COLUMN, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
+import { NARROW_COLUMN_WITH_GUTTERS, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
 import type { Concept } from '@/types/concept'
 
 const UnexploredPage: React.FC = () => {
@@ -174,12 +174,7 @@ const UnexploredPage: React.FC = () => {
         <AnimatedPage>
             {/* Header - from lg, its left edge is the left edge of the grid */}
             <div className={PAGE_COLUMN_WRAPPER}>
-                <AnimatedHero
-                    className={cn(
-                        NARROW_COLUMN,
-                        'px-6 pt-8 pb-4 sm:px-10 sm:pt-12 md:px-16 lg:px-0'
-                    )}
-                >
+                <AnimatedHero className={cn(NARROW_COLUMN_WITH_GUTTERS, 'pt-8 pb-4 sm:pt-12')}>
                     <Link
                         to='/'
                         className='text-primary/70 hover:text-secondary mb-4 inline-flex items-center gap-2 text-sm transition-colors'
@@ -209,7 +204,7 @@ const UnexploredPage: React.FC = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.2 }}
-                    className={cn(NARROW_COLUMN, 'px-6 py-4 sm:px-10 md:px-16 lg:px-0')}
+                    className={cn(NARROW_COLUMN_WITH_GUTTERS, 'py-4')}
                 >
                     <div className='bg-primary/5 rounded-xl p-4'>
                         <div className='mb-2 flex items-center justify-between text-sm'>
@@ -247,7 +242,7 @@ const UnexploredPage: React.FC = () => {
 
             {/* View Mode Toggle */}
             <div className={PAGE_COLUMN_WRAPPER}>
-                <div className={cn(NARROW_COLUMN, 'px-6 py-3 sm:px-10 md:px-16 lg:px-0')}>
+                <div className={cn(NARROW_COLUMN_WITH_GUTTERS, 'py-3')}>
                     <div className='flex items-center justify-between gap-4'>
                         <p className='text-primary/60 text-sm'>
                             Showing {unexploredCount} unexplored concept
