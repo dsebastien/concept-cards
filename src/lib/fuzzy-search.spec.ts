@@ -236,7 +236,9 @@ describe('performance', () => {
 
     const concepts1000 = generateConcepts(1000)
     const concepts3000 = generateConcepts(3000)
-    const concepts10000 = generateConcepts(10000)
+    // The 1,000 concepts 10 times: both sides of a growth test read the same strings, so the
+    // ratio does not depend on what other processes do to the shared CPU cache.
+    const concepts10000 = Array.from({ length: 10 }, () => concepts1000).flat()
     type GeneratedConcept = (typeof concepts3000)[number]
 
     // Helper: simulate homepage filtering (same logic as home.tsx lines 200-210)
@@ -277,39 +279,85 @@ describe('performance', () => {
      * - The load of the machine can only add time to a run, so each measure is the best
      *   (lowest) time of several runs, not one run.
      * - No test compares a time with a fixed number of milliseconds. A test compares two times
-     *   measured in the same test, run after run in turn: the search against a reference that
-     *   does the same work with plain string calls (ratio), or the search on 10,000 items against
-     *   the search on 1,000 items (growth: linear is 10x, quadratic is 100x).
-     * - The limits are wide (5x the reference, 30x for 10x the items): a busy machine stays far
-     *   below them, an accidental quadratic loop goes far above them.
+     *   measured in the same test, in turn: the search against a reference (ratio), or the search
+     *   on 10,000 items against the search on 1,000 items (growth).
+     *
+     * What each kind of test can and cannot detect:
+     * - Ratio tests: the reference does the same work with plain string calls (a substring scan).
+     *   They detect a search that is more than 3x slower than that scan (the measured ratio is
+     *   about 1.0, also with every core busy). They do not detect a slowdown under 3x.
+     * - Growth tests: the time for 10,000 items stays under 30x the time for 1,000 items (linear
+     *   is 10x, quadratic is 100x). They detect only growth steeper than linear, never a
+     *   slowdown by a constant factor.
      */
-    const RUNS = 15
-    // Stops the runs early when the code under test is very slow, so that a real slowdown
-    // fails the test quickly instead of running into the test timeout.
+    const RUNS = 10
+    // Each timed run repeats the call until it lasts at least this long: a coarse clock then
+    // never gives a time of 0
+    const MIN_RUN_MS = 2
+    const MAX_REPETITIONS = 2 ** 16
+    // Stops the runs early (after MIN_ROUNDS rounds) when the code under test is very slow, so
+    // that a real slowdown fails on the assertion, not on the test timeout
     const TIME_BUDGET_MS = 400
-    const MAX_RATIO_TO_REFERENCE = 5
+    const MIN_ROUNDS = 4
+    const MAX_RATIO_TO_REFERENCE = 3
     const MAX_GROWTH_FOR_10X_ITEMS = 30
 
-    /** Best time of each function, measured in turn, after one warm-up run of each. */
-    function bestTimes(fns: (() => unknown)[]): number[] {
-        const best = fns.map(() => Infinity)
-        for (const fn of fns) fn()
-        const deadline = performance.now() + TIME_BUDGET_MS
-        for (let run = 0; run < RUNS; run++) {
-            fns.forEach((fn, i) => {
-                const start = performance.now()
-                fn()
-                best[i] = Math.min(best[i]!, performance.now() - start)
-            })
-            if (performance.now() > deadline) break
-        }
-        return best
+    interface Measure {
+        /** Best time of one call, in ms */
+        ms: number
+        /** What one call returns (for example the number of results) */
+        count: number
     }
 
-    function repeat(times: number, fn: () => unknown): () => void {
-        return () => {
-            for (let i = 0; i < times; i++) fn()
+    /** Runs fn `repetitions` times, checks the sum of the counts, and returns the time in ms. */
+    function timedRun(fn: () => number, repetitions: number, count: number): number {
+        let sum = 0
+        const start = performance.now()
+        for (let i = 0; i < repetitions; i++) sum += fn()
+        const elapsed = performance.now() - start
+        // Using the results keeps the engine from removing the calls
+        if (sum !== count * repetitions) {
+            throw new Error(`the calls returned ${sum} in total, expected ${count * repetitions}`)
         }
+        return elapsed
+    }
+
+    /**
+     * Best time of one call of each function. Each function returns a count, checked on every run.
+     * The functions run in turn, in the opposite order on every other round.
+     */
+    function measure(fns: (() => number)[], runs = RUNS): Measure[] {
+        const deadline = performance.now() + TIME_BUDGET_MS
+        const states = fns.map((fn) => {
+            const count = fn() // warm-up
+            let repetitions = 1
+            let ms = timedRun(fn, repetitions, count)
+            while (
+                ms < MIN_RUN_MS &&
+                repetitions < MAX_REPETITIONS &&
+                performance.now() <= deadline
+            ) {
+                repetitions *= 2
+                ms = timedRun(fn, repetitions, count)
+            }
+            return { fn, count, repetitions, best: ms / repetitions }
+        })
+        // The budget applies only after the first rounds: a machine that holds the test process
+        // back for a long time must not leave a function with only one or two runs
+        const minRounds = Math.min(MIN_ROUNDS, runs)
+        const overBudget = (round: number) => round >= minRounds && performance.now() > deadline
+        rounds: for (let round = 0; round < runs && !overBudget(round); round++) {
+            const order = round % 2 === 0 ? states : [...states].reverse()
+            for (const state of order) {
+                const ms = timedRun(state.fn, state.repetitions, state.count)
+                state.best = Math.min(state.best, ms / state.repetitions)
+                if (overBudget(round)) break rounds
+            }
+        }
+        return states.map(({ best, count }) => {
+            if (!(best > 0)) throw new Error('a measured time is 0: the clock is too coarse')
+            return { ms: best, count }
+        })
     }
 
     test('fuzzyMatch: stays close to a plain substring search', () => {
@@ -317,12 +365,16 @@ describe('performance', () => {
             'The Zettelkasten method is a personal knowledge management system developed by Niklas Luhmann'
         const queries = ['zettel', 'knowledge', 'xyz', 'method', 'personal', 'luhmann']
         const calls = (match: (q: string, t: string) => boolean) => () => {
-            for (let i = 0; i < 20_000; i++) match(queries[i % queries.length]!, target)
+            let matches = 0
+            for (let i = 0; i < 20_000; i++)
+                if (match(queries[i % queries.length]!, target)) matches++
+            return matches
         }
 
-        const [search, reference] = bestTimes([calls(fuzzyMatch), calls(referenceIncludes)])
+        const [search, reference] = measure([calls(fuzzyMatch), calls(referenceIncludes)])
 
-        expect(search! / reference!).toBeLessThan(MAX_RATIO_TO_REFERENCE)
+        expect(search!.count).toBe(reference!.count)
+        expect(search!.ms / reference!.ms).toBeLessThan(MAX_RATIO_TO_REFERENCE)
     })
 
     test('homepage filter: 3000 concepts, stays close to a plain substring filter', () => {
@@ -330,11 +382,13 @@ describe('performance', () => {
             const results = filterConcepts(concepts3000, query)
             expect(results).toEqual(referenceFilterConcepts(concepts3000, query))
 
-            const [search, reference] = bestTimes([
-                () => filterConcepts(concepts3000, query),
-                () => referenceFilterConcepts(concepts3000, query)
+            const [search, reference] = measure([
+                () => filterConcepts(concepts3000, query).length,
+                () => referenceFilterConcepts(concepts3000, query).length
             ])
-            expect(search! / reference!).toBeLessThan(MAX_RATIO_TO_REFERENCE)
+            expect(search!.count).toBe(results.length)
+            expect(reference!.count).toBe(results.length)
+            expect(search!.ms / reference!.ms).toBeLessThan(MAX_RATIO_TO_REFERENCE)
         }
         expect(filterConcepts(concepts3000, 'knowledge').length).toBeGreaterThan(0)
         expect(filterConcepts(concepts3000, 'knowledge').length).toBeLessThan(concepts3000.length)
@@ -345,13 +399,13 @@ describe('performance', () => {
     test('homepage filter: time grows linearly from 1,000 to 10,000 concepts', () => {
         expect(filterConcepts(concepts10000, 'cognitive').length).toBeGreaterThan(0)
 
-        const [small, large] = bestTimes([
-            repeat(10, () => filterConcepts(concepts1000, 'cognitive')),
-            () => filterConcepts(concepts10000, 'cognitive')
+        const [small, large] = measure([
+            () => filterConcepts(concepts1000, 'cognitive').length,
+            () => filterConcepts(concepts10000, 'cognitive').length
         ])
 
-        // "small" is 10 searches on 1,000 items: the same item count as one search on 10,000
-        expect(large! / (small! / 10)).toBeLessThan(MAX_GROWTH_FOR_10X_ITEMS)
+        expect(large!.count).toBe(10 * small!.count)
+        expect(large!.ms / small!.ms).toBeLessThan(MAX_GROWTH_FOR_10X_ITEMS)
     })
 
     test('simpleFuzzySearch: stays close to a plain substring filter', () => {
@@ -363,11 +417,12 @@ describe('performance', () => {
         expect(simpleFuzzySearch(items, 'knowledge', getText)).toEqual(reference())
         expect(reference().length).toBeGreaterThan(0)
 
-        const [search, ref] = bestTimes([
-            repeat(5, () => simpleFuzzySearch(items, 'knowledge', getText)),
-            repeat(5, reference)
+        const [search, ref] = measure([
+            () => simpleFuzzySearch(items, 'knowledge', getText).length,
+            () => reference().length
         ])
-        expect(search! / ref!).toBeLessThan(MAX_RATIO_TO_REFERENCE)
+        expect(search!.count).toBe(ref!.count)
+        expect(search!.ms / ref!.ms).toBeLessThan(MAX_RATIO_TO_REFERENCE)
     })
 
     test('simpleFuzzySearch: time grows linearly from 1,000 to 10,000 items', () => {
@@ -377,11 +432,12 @@ describe('performance', () => {
 
         expect(simpleFuzzySearch(large, 'brain', getText).length).toBeGreaterThan(0)
 
-        const [smallTime, largeTime] = bestTimes([
-            repeat(10, () => simpleFuzzySearch(small, 'brain', getText)),
-            () => simpleFuzzySearch(large, 'brain', getText)
+        const [smallMeasure, largeMeasure] = measure([
+            () => simpleFuzzySearch(small, 'brain', getText).length,
+            () => simpleFuzzySearch(large, 'brain', getText).length
         ])
-        expect(largeTime! / (smallTime! / 10)).toBeLessThan(MAX_GROWTH_FOR_10X_ITEMS)
+        expect(largeMeasure!.count).toBe(10 * smallMeasure!.count)
+        expect(largeMeasure!.ms / smallMeasure!.ms).toBeLessThan(MAX_GROWTH_FOR_10X_ITEMS)
     })
 
     test('rapid sequential searches (simulating typing) stay close to a plain substring filter', () => {
@@ -399,16 +455,26 @@ describe('performance', () => {
         ]
 
         // One measure per keystroke keeps each run short, so that a busy machine seldom
-        // interrupts it; the sums of the best times are then compared.
+        // interrupts it; the sums of the best times are then compared. Fewer rounds per
+        // keystroke keep the file fast: the sum of 9 measures already evens out a bad one.
+        const RUNS_PER_KEYSTROKE = 4
+        // One time budget for all the keystrokes: a very slow search stops after the first ones
+        // and fails on the assertion, not on the test timeout
+        const deadline = performance.now() + TIME_BUDGET_MS
         let search = 0
         let reference = 0
         for (const partial of partials) {
-            const [s, r] = bestTimes([
-                () => filterConcepts(concepts3000, partial),
-                () => referenceFilterConcepts(concepts3000, partial)
-            ])
-            search += s!
-            reference += r!
+            if (search > 0 && performance.now() > deadline) break
+            const [s, r] = measure(
+                [
+                    () => filterConcepts(concepts3000, partial).length,
+                    () => referenceFilterConcepts(concepts3000, partial).length
+                ],
+                RUNS_PER_KEYSTROKE
+            )
+            expect(s!.count).toBe(r!.count)
+            search += s!.ms
+            reference += r!.ms
         }
 
         expect(search / reference).toBeLessThan(MAX_RATIO_TO_REFERENCE)
