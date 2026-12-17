@@ -62,7 +62,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                     {/* Content */}
                     <div className='min-w-0 flex-1'>
                         <div className='flex items-center gap-x-2 overflow-hidden'>
-                            <h3 className='decoration-secondary min-w-0 flex-1 truncate font-semibold decoration-2 underline-offset-4 group-hover:underline'>
+                            <h3 className='decoration-secondary min-w-0 flex-1 truncate font-semibold decoration-2 underline-offset-2 group-hover:underline group-focus-visible:underline'>
                                 {concept.name}
                             </h3>
                             {concept.featured && (
@@ -168,7 +168,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
 
                 {/* Title */}
                 <div className='mb-1 shrink-0'>
-                    <h3 className='decoration-secondary line-clamp-2 min-h-[2.5rem] text-sm font-semibold decoration-2 underline-offset-4 group-hover:underline sm:text-base'>
+                    <h3 className='decoration-secondary line-clamp-2 min-h-[2.5rem] text-sm font-semibold decoration-2 underline-offset-2 group-hover:underline group-focus-visible:underline sm:text-base'>
                         {concept.name}
                     </h3>
                 </div>

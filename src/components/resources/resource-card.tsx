@@ -76,7 +76,7 @@ const ResourceCard: React.FC<ResourceCardProps> = memo(
                 </div>
 
                 {/* Title */}
-                <h3 className='decoration-secondary mb-2 line-clamp-2 font-semibold decoration-2 underline-offset-4 group-hover:underline'>
+                <h3 className='decoration-secondary mb-2 line-clamp-2 font-semibold decoration-2 underline-offset-2 group-hover:underline group-focus-visible:underline'>
                     {resource.title}
                 </h3>
 
