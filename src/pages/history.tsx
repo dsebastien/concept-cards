@@ -9,6 +9,7 @@ import ConceptDetailModal from '@/components/concepts/concept-detail-modal'
 import { conceptsData } from '@/data'
 import { useExploredConcepts } from '@/hooks/use-explored-concepts'
 import { calculateHistoryStats } from '@/lib/history-stats'
+import { cn } from '@/lib/utils'
 import type { Concept } from '@/types/concept'
 
 // Colors for concept cards - cycling through different colors
@@ -199,34 +200,31 @@ const HistoryPage: React.FC = () => {
                                     <button
                                         key={concept.id}
                                         onClick={() => handleShowDetails(concept)}
-                                        className={`group relative cursor-pointer rounded-xl border bg-gradient-to-br p-4 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg ${cardColors[colorIndex]} ${explored ? 'ring-success ring-2' : ''}`}
-                                    >
-                                        {/* Explored badge */}
-                                        {explored && (
-                                            <div
-                                                className='bg-success-muted absolute -top-2 -right-2 flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white shadow-md'
-                                                style={{
-                                                    backgroundColor: 'var(--theme-success-muted)'
-                                                }}
-                                            >
-                                                <FaCheckCircle className='h-2.5 w-2.5' />
-                                                Explored
-                                            </div>
+                                        className={cn(
+                                            'group relative cursor-pointer rounded-xl border bg-gradient-to-br p-4 text-left transition-all duration-200 hover:scale-[1.02] hover:shadow-lg',
+                                            cardColors[colorIndex],
+                                            // Same explored look as the concept cards. The accent border
+                                            // is 3px wider: the padding gives them back
+                                            explored && 'card-explored pl-[13px]'
                                         )}
+                                    >
                                         <div className='mb-3 flex items-center justify-between'>
-                                            <div
-                                                className={`relative flex h-10 w-10 items-center justify-center rounded-lg ${explored ? 'bg-success' : 'bg-card-subtle-hover'}`}
-                                            >
+                                            <div className='bg-card-subtle-hover relative flex h-10 w-10 items-center justify-center rounded-lg'>
                                                 <ConceptIcon
                                                     icon={concept.icon}
                                                     category={concept.category}
                                                     size='sm'
                                                 />
-                                                {explored && (
-                                                    <FaCheckCircle className='text-success-muted absolute -right-1 -bottom-1 h-4 w-4' />
-                                                )}
                                             </div>
-                                            <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-3 w-3 transition-transform group-hover:translate-x-1' />
+                                            <div className='flex items-center gap-2'>
+                                                {explored && (
+                                                    <span className='text-explored-label flex items-center gap-1 text-xs font-semibold'>
+                                                        <FaCheckCircle className='h-2.5 w-2.5' />
+                                                        Explored
+                                                    </span>
+                                                )}
+                                                <FaArrowRight className='text-primary/40 group-hover:text-primary/70 h-3 w-3 transition-transform group-hover:translate-x-1' />
+                                            </div>
                                         </div>
                                         <h3 className='mb-1 line-clamp-1 text-base font-semibold'>
                                             {concept.name}

@@ -896,18 +896,12 @@ const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({
                                     <div
                                         className={`sticky top-0 z-10 flex items-start justify-between border-b p-6 backdrop-blur-md ${
                                             currentConceptExplored
-                                                ? 'border-success bg-success-subtle'
+                                                ? 'border-primary/10 bg-background/95 explored-accent explored-tint'
                                                 : 'border-primary/10 bg-background/95'
                                         }`}
                                     >
                                         <div className='flex items-center gap-4'>
-                                            <div
-                                                className={`relative flex h-16 w-16 items-center justify-center rounded-xl ${
-                                                    currentConceptExplored
-                                                        ? 'bg-success'
-                                                        : 'bg-primary/10'
-                                                }`}
-                                            >
+                                            <div className='bg-primary/10 relative flex h-16 w-16 items-center justify-center rounded-xl'>
                                                 <ConceptIcon
                                                     icon={concept.icon}
                                                     category={concept.category}
@@ -929,8 +923,7 @@ const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({
                                                         <FaStar className='text-secondary h-5 w-5' />
                                                     )}
                                                     {currentConceptExplored && (
-                                                        <span className='bg-success text-success flex items-center gap-1 rounded-full px-2 py-0.5 text-xs'>
-                                                            <FaCheckCircle className='h-2.5 w-2.5' />
+                                                        <span className='text-explored-label shrink-0 text-xs font-semibold'>
                                                             Explored
                                                         </span>
                                                     )}
@@ -1071,7 +1064,7 @@ const ConceptDetailModal: React.FC<ConceptDetailModalProps> = ({
                                                                         }
                                                                         className={`flex cursor-pointer items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors ${
                                                                             explored
-                                                                                ? 'border-success bg-success text-success bg-success-hover'
+                                                                                ? 'chip-explored'
                                                                                 : 'bg-secondary/10 hover:bg-secondary/20 text-secondary border-secondary/20'
                                                                         }`}
                                                                     >
