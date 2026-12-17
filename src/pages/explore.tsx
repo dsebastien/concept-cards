@@ -385,9 +385,11 @@ const ExplorePage: React.FC = () => {
     const selectedConcept = selectedConceptId ? conceptMap.get(selectedConceptId) || null : null
 
     return (
+        // The page fills the screen under the header, which is h-16 (4rem), sm:h-20 (5rem), plus
+        // a 1px bottom border (components/layout/header.tsx).
         // --sheet-max-h: the highest the bottom sheet of small screens can be (read by the sheet
-        // and by the controls panel). Under 600px the header is 4rem plus a 1px border.
-        <div className='relative h-[calc(100vh-64px)] w-full overflow-hidden [--sheet-max-h:45vh] max-sm:h-[calc(100vh-4rem-1px)]'>
+        // and by the controls panel).
+        <div className='relative h-[calc(100vh-4rem-1px)] w-full overflow-hidden [--sheet-max-h:45vh] sm:h-[calc(100vh-5rem-1px)]'>
             <MetaTags
                 title='Explore Graph - Concepts'
                 description='Explore the concept graph. Visualize connections between concepts, methods, and principles.'
