@@ -76,23 +76,18 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                             {/* Under sm, the category goes below the summary: the title gets the width */}
                             <button
                                 onClick={(e) => handleCategoryClick(e, concept.category)}
-                                className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary hidden max-w-[120px] shrink-0 cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors sm:block'
+                                className='bg-primary/10 text-primary/80 hover:bg-primary/15 hover:text-primary hidden max-w-[120px] shrink-0 cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors sm:block'
                             >
                                 {concept.category}
                             </button>
                         </div>
-                        <p
-                            className={cn(
-                                'mt-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap',
-                                // Stronger text on the tint keeps the contrast above 4.5:1
-                                isExplored ? 'text-primary/70' : 'text-primary/60'
-                            )}
-                        >
+                        {/* 70% keeps the contrast above 4.5:1 in both themes, with and without the tint */}
+                        <p className='text-primary/70 mt-1 overflow-hidden text-sm text-ellipsis whitespace-nowrap'>
                             {concept.summary}
                         </p>
                         <button
                             onClick={(e) => handleCategoryClick(e, concept.category)}
-                            className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary mt-1 block max-w-full cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors sm:hidden'
+                            className='bg-primary/10 text-primary/80 hover:bg-primary/15 hover:text-primary mt-1 block max-w-full cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors sm:hidden'
                         >
                             {concept.category}
                         </button>
@@ -104,7 +99,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                             <button
                                 key={tag}
                                 onClick={(e) => handleTagClick(e, tag)}
-                                className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary cursor-pointer rounded-full px-2 py-0.5 text-xs transition-colors'
+                                className='bg-primary/10 text-primary/80 hover:bg-primary/15 hover:text-primary cursor-pointer rounded-full px-2 py-0.5 text-xs transition-colors'
                             >
                                 {tag}
                             </button>
@@ -155,7 +150,8 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                                 Explored
                             </span>
                         ) : concept.featured ? (
-                            <span className='from-secondary to-secondary/80 hidden shrink-0 items-center gap-1 rounded-full bg-gradient-to-r px-2 py-0.5 text-xs font-medium text-white min-[320px]:flex'>
+                            // Solid: a lighter gradient end puts the white text under 4.5:1 in the light theme
+                            <span className='bg-secondary hidden shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium text-white min-[320px]:flex'>
                                 <FaStar className='h-2.5 w-2.5' />
                                 Featured
                             </span>
@@ -163,7 +159,7 @@ const ConceptCard: React.FC<ConceptCardProps> = memo(
                         {/* Category - hide on narrower screens (< 360px) */}
                         <button
                             onClick={(e) => handleCategoryClick(e, concept.category)}
-                            className='bg-primary/10 text-primary/70 hover:bg-primary/15 hover:text-primary hidden max-w-[100px] shrink-0 cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors min-[360px]:block'
+                            className='bg-primary/10 text-primary/80 hover:bg-primary/15 hover:text-primary hidden max-w-[100px] shrink-0 cursor-pointer truncate rounded-full px-1.5 py-px text-[10px] transition-colors min-[360px]:block'
                         >
                             {concept.category}
                         </button>
