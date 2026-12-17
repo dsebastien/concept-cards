@@ -234,11 +234,13 @@ describe('performance', () => {
         })
     }
 
+    const concepts1000 = generateConcepts(1000)
     const concepts3000 = generateConcepts(3000)
     const concepts10000 = generateConcepts(10000)
+    type GeneratedConcept = (typeof concepts3000)[number]
 
     // Helper: simulate homepage filtering (same logic as home.tsx lines 200-210)
-    function filterConcepts(concepts: typeof concepts3000, query: string): typeof concepts3000 {
+    function filterConcepts(concepts: GeneratedConcept[], query: string): GeneratedConcept[] {
         return concepts.filter((concept) => {
             const matchesSearch =
                 fuzzyMatch(query, concept.name) ||
@@ -250,80 +252,139 @@ describe('performance', () => {
         })
     }
 
-    test('fuzzyMatch: 100k calls under 50ms', () => {
+    // Reference: the same filter written with plain string calls. It does the least work a
+    // substring search can do, so the search code is compared with it, not with a clock limit.
+    function referenceIncludes(query: string, target: string): boolean {
+        const q = query.trim().toLowerCase()
+        return !q || target.toLowerCase().includes(q)
+    }
+    function referenceFilterConcepts(
+        concepts: GeneratedConcept[],
+        query: string
+    ): GeneratedConcept[] {
+        return concepts.filter(
+            (c) =>
+                referenceIncludes(query, c.name) ||
+                referenceIncludes(query, c.summary) ||
+                referenceIncludes(query, c.explanation) ||
+                c.tags.some((t) => referenceIncludes(query, t)) ||
+                c.aliases.some((a) => referenceIncludes(query, a))
+        )
+    }
+
+    /*
+     * The tests below must give the same result on a quiet and on a busy machine (issue 83).
+     * - The load of the machine can only add time to a run, so each measure is the best
+     *   (lowest) time of several runs, not one run.
+     * - No test compares a time with a fixed number of milliseconds. A test compares two times
+     *   measured in the same test, run after run in turn: the search against a reference that
+     *   does the same work with plain string calls (ratio), or the search on 10,000 items against
+     *   the search on 1,000 items (growth: linear is 10x, quadratic is 100x).
+     * - The limits are wide (5x the reference, 30x for 10x the items): a busy machine stays far
+     *   below them, an accidental quadratic loop goes far above them.
+     */
+    const RUNS = 15
+    // Stops the runs early when the code under test is very slow, so that a real slowdown
+    // fails the test quickly instead of running into the test timeout.
+    const TIME_BUDGET_MS = 400
+    const MAX_RATIO_TO_REFERENCE = 5
+    const MAX_GROWTH_FOR_10X_ITEMS = 30
+
+    /** Best time of each function, measured in turn, after one warm-up run of each. */
+    function bestTimes(fns: (() => unknown)[]): number[] {
+        const best = fns.map(() => Infinity)
+        for (const fn of fns) fn()
+        const deadline = performance.now() + TIME_BUDGET_MS
+        for (let run = 0; run < RUNS; run++) {
+            fns.forEach((fn, i) => {
+                const start = performance.now()
+                fn()
+                best[i] = Math.min(best[i]!, performance.now() - start)
+            })
+            if (performance.now() > deadline) break
+        }
+        return best
+    }
+
+    function repeat(times: number, fn: () => unknown): () => void {
+        return () => {
+            for (let i = 0; i < times; i++) fn()
+        }
+    }
+
+    test('fuzzyMatch: stays close to a plain substring search', () => {
         const target =
             'The Zettelkasten method is a personal knowledge management system developed by Niklas Luhmann'
         const queries = ['zettel', 'knowledge', 'xyz', 'method', 'personal', 'luhmann']
-
-        const start = performance.now()
-        for (let i = 0; i < 100_000; i++) {
-            fuzzyMatch(queries[i % queries.length]!, target)
+        const calls = (match: (q: string, t: string) => boolean) => () => {
+            for (let i = 0; i < 20_000; i++) match(queries[i % queries.length]!, target)
         }
-        const elapsed = performance.now() - start
 
-        expect(elapsed).toBeLessThan(50)
+        const [search, reference] = bestTimes([calls(fuzzyMatch), calls(referenceIncludes)])
+
+        expect(search! / reference!).toBeLessThan(MAX_RATIO_TO_REFERENCE)
     })
 
-    test('homepage filter: 3000 concepts under 10ms', () => {
-        const start = performance.now()
-        const results = filterConcepts(concepts3000, 'knowledge')
-        const elapsed = performance.now() - start
+    test('homepage filter: 3000 concepts, stays close to a plain substring filter', () => {
+        for (const query of ['knowledge', 'br', 'xyzzyplugh']) {
+            const results = filterConcepts(concepts3000, query)
+            expect(results).toEqual(referenceFilterConcepts(concepts3000, query))
 
-        expect(results.length).toBeGreaterThan(0)
-        expect(results.length).toBeLessThan(concepts3000.length)
-        expect(elapsed).toBeLessThan(10)
+            const [search, reference] = bestTimes([
+                () => filterConcepts(concepts3000, query),
+                () => referenceFilterConcepts(concepts3000, query)
+            ])
+            expect(search! / reference!).toBeLessThan(MAX_RATIO_TO_REFERENCE)
+        }
+        expect(filterConcepts(concepts3000, 'knowledge').length).toBeGreaterThan(0)
+        expect(filterConcepts(concepts3000, 'knowledge').length).toBeLessThan(concepts3000.length)
+        expect(filterConcepts(concepts3000, 'br').length).toBeGreaterThan(0)
+        expect(filterConcepts(concepts3000, 'xyzzyplugh')).toHaveLength(0)
     })
 
-    test('homepage filter: 3000 concepts, short query under 10ms', () => {
-        const start = performance.now()
-        const results = filterConcepts(concepts3000, 'br')
-        const elapsed = performance.now() - start
+    test('homepage filter: time grows linearly from 1,000 to 10,000 concepts', () => {
+        expect(filterConcepts(concepts10000, 'cognitive').length).toBeGreaterThan(0)
 
-        expect(results.length).toBeGreaterThan(0)
-        expect(elapsed).toBeLessThan(10)
+        const [small, large] = bestTimes([
+            repeat(10, () => filterConcepts(concepts1000, 'cognitive')),
+            () => filterConcepts(concepts10000, 'cognitive')
+        ])
+
+        // "small" is 10 searches on 1,000 items: the same item count as one search on 10,000
+        expect(large! / (small! / 10)).toBeLessThan(MAX_GROWTH_FOR_10X_ITEMS)
     })
 
-    test('homepage filter: 3000 concepts, no-match query under 10ms', () => {
-        const start = performance.now()
-        const results = filterConcepts(concepts3000, 'xyzzyplugh')
-        const elapsed = performance.now() - start
-
-        expect(results).toHaveLength(0)
-        expect(elapsed).toBeLessThan(10)
-    })
-
-    test('homepage filter: 10k concepts under 30ms', () => {
-        const start = performance.now()
-        const results = filterConcepts(concepts10000, 'cognitive')
-        const elapsed = performance.now() - start
-
-        expect(results.length).toBeGreaterThan(0)
-        expect(elapsed).toBeLessThan(30)
-    })
-
-    test('simpleFuzzySearch: 3000 items under 5ms', () => {
+    test('simpleFuzzySearch: stays close to a plain substring filter', () => {
         const items = concepts3000.map((c) => ({ title: c.name }))
+        const getText = (item: { title: string }) => item.title
+        const reference = () =>
+            items.filter((item) => item.title.toLowerCase().includes('knowledge'))
 
-        const start = performance.now()
-        const results = simpleFuzzySearch(items, 'knowledge', (item) => item.title)
-        const elapsed = performance.now() - start
+        expect(simpleFuzzySearch(items, 'knowledge', getText)).toEqual(reference())
+        expect(reference().length).toBeGreaterThan(0)
 
-        expect(results.length).toBeGreaterThan(0)
-        expect(elapsed).toBeLessThan(5)
+        const [search, ref] = bestTimes([
+            repeat(5, () => simpleFuzzySearch(items, 'knowledge', getText)),
+            repeat(5, reference)
+        ])
+        expect(search! / ref!).toBeLessThan(MAX_RATIO_TO_REFERENCE)
     })
 
-    test('simpleFuzzySearch: 10k items under 10ms', () => {
-        const items = concepts10000.map((c) => ({ title: c.name }))
+    test('simpleFuzzySearch: time grows linearly from 1,000 to 10,000 items', () => {
+        const small = concepts1000.map((c) => ({ title: c.name }))
+        const large = concepts10000.map((c) => ({ title: c.name }))
+        const getText = (item: { title: string }) => item.title
 
-        const start = performance.now()
-        const results = simpleFuzzySearch(items, 'brain', (item) => item.title)
-        const elapsed = performance.now() - start
+        expect(simpleFuzzySearch(large, 'brain', getText).length).toBeGreaterThan(0)
 
-        expect(results.length).toBeGreaterThan(0)
-        expect(elapsed).toBeLessThan(10)
+        const [smallTime, largeTime] = bestTimes([
+            repeat(10, () => simpleFuzzySearch(small, 'brain', getText)),
+            () => simpleFuzzySearch(large, 'brain', getText)
+        ])
+        expect(largeTime! / (smallTime! / 10)).toBeLessThan(MAX_GROWTH_FOR_10X_ITEMS)
     })
 
-    test('rapid sequential searches (simulating typing) under 50ms total', () => {
+    test('rapid sequential searches (simulating typing) stay close to a plain substring filter', () => {
         // Simulate user typing "knowledge" one character at a time
         const partials = [
             'k',
@@ -337,13 +398,20 @@ describe('performance', () => {
             'knowledge'
         ]
 
-        const start = performance.now()
+        // One measure per keystroke keeps each run short, so that a busy machine seldom
+        // interrupts it; the sums of the best times are then compared.
+        let search = 0
+        let reference = 0
         for (const partial of partials) {
-            filterConcepts(concepts3000, partial)
+            const [s, r] = bestTimes([
+                () => filterConcepts(concepts3000, partial),
+                () => referenceFilterConcepts(concepts3000, partial)
+            ])
+            search += s!
+            reference += r!
         }
-        const elapsed = performance.now() - start
 
-        expect(elapsed).toBeLessThan(50)
+        expect(search / reference).toBeLessThan(MAX_RATIO_TO_REFERENCE)
     })
 
     test('search correctly filters, not just fast', () => {
