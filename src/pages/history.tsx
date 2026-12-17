@@ -2,6 +2,7 @@ import { useMemo, useCallback, useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { FaHistory, FaArrowLeft, FaArrowRight, FaCalendarAlt, FaCheckCircle } from 'react-icons/fa'
 import Section from '@/components/ui/section'
+import { NARROW_COLUMN, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
 import { AnimatedPage, AnimatedHero, motion } from '@/components/ui/animated'
 import AnimatedCounter from '@/components/ui/animated-counter'
 import ConceptIcon from '@/components/concepts/concept-icon'
@@ -104,7 +105,7 @@ const HistoryPage: React.FC = () => {
         <AnimatedPage>
             {/* Header */}
             <Section className='pt-16 pb-8 sm:pt-24 sm:pb-12'>
-                <AnimatedHero className='max-w-4xl'>
+                <AnimatedHero className={NARROW_COLUMN}>
                     <Link
                         to='/'
                         className='text-primary/70 hover:text-secondary mb-6 inline-flex cursor-pointer items-center gap-2 text-sm transition-colors'
@@ -129,42 +130,44 @@ const HistoryPage: React.FC = () => {
             </Section>
 
             {/* Stats */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className='mx-auto max-w-4xl px-6 py-4 sm:px-10 md:px-16 lg:px-20 xl:px-32'
-            >
-                <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
-                    <div className='text-center'>
-                        <AnimatedCounter
-                            value={historyData.totalConcepts}
-                            delay={0.3}
-                            className='text-2xl font-bold text-cyan-400'
-                        />
-                        <div className='text-primary/60 text-sm'>Total Concepts</div>
+            <div className={PAGE_COLUMN_WRAPPER}>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className={cn(NARROW_COLUMN, 'px-6 py-4 sm:px-10 md:px-16 lg:px-0')}
+                >
+                    <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
+                        <div className='text-center'>
+                            <AnimatedCounter
+                                value={historyData.totalConcepts}
+                                delay={0.3}
+                                className='text-2xl font-bold text-cyan-400'
+                            />
+                            <div className='text-primary/60 text-sm'>Total Concepts</div>
+                        </div>
+                        <div className='bg-primary/20 h-8 w-px' />
+                        <div className='text-center'>
+                            <AnimatedCounter
+                                value={historyData.uniqueDates}
+                                delay={0.4}
+                                className='text-secondary text-2xl font-bold'
+                            />
+                            <div className='text-primary/60 text-sm'>Days with Additions</div>
+                        </div>
+                        <div className='bg-primary/20 h-8 w-px' />
+                        <div className='text-center'>
+                            <AnimatedCounter
+                                value={historyData.avgPerDay}
+                                delay={0.5}
+                                formatValue={(v) => v.toFixed(1)}
+                                className='text-success text-2xl font-bold'
+                            />
+                            <div className='text-primary/60 text-sm'>Avg per Day</div>
+                        </div>
                     </div>
-                    <div className='bg-primary/20 h-8 w-px' />
-                    <div className='text-center'>
-                        <AnimatedCounter
-                            value={historyData.uniqueDates}
-                            delay={0.4}
-                            className='text-secondary text-2xl font-bold'
-                        />
-                        <div className='text-primary/60 text-sm'>Days with Additions</div>
-                    </div>
-                    <div className='bg-primary/20 h-8 w-px' />
-                    <div className='text-center'>
-                        <AnimatedCounter
-                            value={historyData.avgPerDay}
-                            delay={0.5}
-                            formatValue={(v) => v.toFixed(1)}
-                            className='text-success text-2xl font-bold'
-                        />
-                        <div className='text-primary/60 text-sm'>Avg per Day</div>
-                    </div>
-                </div>
-            </motion.div>
+                </motion.div>
+            </div>
 
             {/* Concepts grouped by date */}
             <Section className='py-8 pb-16'>

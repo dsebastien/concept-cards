@@ -2,6 +2,8 @@ import { useMemo, useCallback, useState, useEffect } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { FaLink, FaArrowLeft } from 'react-icons/fa'
 import Section from '@/components/ui/section'
+import { NARROW_COLUMN, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
+import { cn } from '@/lib/utils'
 import { AnimatedPage, AnimatedHero, motion } from '@/components/ui/animated'
 import AnimatedCounter from '@/components/ui/animated-counter'
 import ResourceCard from '@/components/resources/resource-card'
@@ -132,7 +134,7 @@ const ReferencesPage: React.FC = () => {
         <AnimatedPage>
             {/* Header */}
             <Section className='pt-16 pb-8 sm:pt-24 sm:pb-12'>
-                <AnimatedHero className='max-w-4xl'>
+                <AnimatedHero className={NARROW_COLUMN}>
                     <Link
                         to='/'
                         className='text-primary/70 hover:text-secondary mb-6 inline-flex cursor-pointer items-center gap-2 text-sm transition-colors'
@@ -157,40 +159,42 @@ const ReferencesPage: React.FC = () => {
             </Section>
 
             {/* Stats */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className='mx-auto max-w-4xl px-6 py-4 sm:px-10 md:px-16 lg:px-20 xl:px-32'
-            >
-                <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
-                    <div className='text-center'>
-                        <AnimatedCounter
-                            value={allReferences.length}
-                            delay={0.3}
-                            className='text-2xl font-bold text-green-400'
-                        />
-                        <div className='text-primary/60 text-sm'>Total References</div>
+            <div className={PAGE_COLUMN_WRAPPER}>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className={cn(NARROW_COLUMN, 'px-6 py-4 sm:px-10 md:px-16 lg:px-0')}
+                >
+                    <div className='bg-primary/5 flex items-center justify-center gap-8 rounded-xl p-4'>
+                        <div className='text-center'>
+                            <AnimatedCounter
+                                value={allReferences.length}
+                                delay={0.3}
+                                className='text-2xl font-bold text-green-400'
+                            />
+                            <div className='text-primary/60 text-sm'>Total References</div>
+                        </div>
+                        {(searchQuery || selectedType !== 'all') && (
+                            <>
+                                <div className='bg-primary/20 h-8 w-px' />
+                                <div className='text-center'>
+                                    <AnimatedCounter
+                                        value={filteredReferences.length}
+                                        delay={0.4}
+                                        className='text-secondary text-2xl font-bold'
+                                    />
+                                    <div className='text-primary/60 text-sm'>Matching</div>
+                                </div>
+                            </>
+                        )}
                     </div>
-                    {(searchQuery || selectedType !== 'all') && (
-                        <>
-                            <div className='bg-primary/20 h-8 w-px' />
-                            <div className='text-center'>
-                                <AnimatedCounter
-                                    value={filteredReferences.length}
-                                    delay={0.4}
-                                    className='text-secondary text-2xl font-bold'
-                                />
-                                <div className='text-primary/60 text-sm'>Matching</div>
-                            </div>
-                        </>
-                    )}
-                </div>
-            </motion.div>
+                </motion.div>
+            </div>
 
             {/* Filter */}
             <Section className='px-6 py-4 sm:px-10 md:px-16'>
-                <div className='mx-auto max-w-4xl'>
+                <div className={NARROW_COLUMN}>
                     <ResourceFilter
                         searchQuery={searchQuery}
                         onSearchChange={handleSearchChange}

@@ -9,7 +9,7 @@ import ConceptDetailModal from '@/components/concepts/concept-detail-modal'
 import { conceptsData } from '@/data'
 import { useExploredConcepts } from '@/hooks/use-explored-concepts'
 import { cn } from '@/lib/utils'
-import { PAGE_CONTAINER_WIDTH, PAGE_GUTTER_DESKTOP } from '@/components/layout/page-container'
+import { NARROW_COLUMN, PAGE_COLUMN_WRAPPER } from '@/components/layout/page-container'
 import type { Concept } from '@/types/concept'
 
 const UnexploredPage: React.FC = () => {
@@ -173,8 +173,13 @@ const UnexploredPage: React.FC = () => {
     return (
         <AnimatedPage>
             {/* Header - from lg, its left edge is the left edge of the grid */}
-            <div className={cn(PAGE_CONTAINER_WIDTH, PAGE_GUTTER_DESKTOP)}>
-                <AnimatedHero className='mx-auto max-w-4xl px-6 pt-8 pb-4 sm:px-10 sm:pt-12 md:px-16 lg:mx-0 lg:px-0'>
+            <div className={PAGE_COLUMN_WRAPPER}>
+                <AnimatedHero
+                    className={cn(
+                        NARROW_COLUMN,
+                        'px-6 pt-8 pb-4 sm:px-10 sm:pt-12 md:px-16 lg:px-0'
+                    )}
+                >
                     <Link
                         to='/'
                         className='text-primary/70 hover:text-secondary mb-4 inline-flex items-center gap-2 text-sm transition-colors'
@@ -199,75 +204,79 @@ const UnexploredPage: React.FC = () => {
             </div>
 
             {/* Progress */}
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className='mx-auto max-w-4xl px-6 py-4 sm:px-10 md:px-16 lg:px-20 xl:px-32'
-            >
-                <div className='bg-primary/5 rounded-xl p-4'>
-                    <div className='mb-2 flex items-center justify-between text-sm'>
-                        <span className='text-primary/70'>Your exploration progress</span>
-                        <span className='font-medium'>
-                            <AnimatedCounter value={exploredCount} delay={0.2} duration={1} /> /{' '}
-                            <AnimatedCounter value={totalConcepts} delay={0.2} duration={1} />{' '}
-                            explored
-                        </span>
-                    </div>
-                    <div className='mb-2 flex items-center gap-3'>
-                        <div className='bg-success h-3 flex-1 overflow-hidden rounded-full'>
-                            <motion.div
-                                initial={{ width: 0 }}
-                                animate={{ width: `${progressPercentage}%` }}
-                                transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
-                                className='bg-success-muted h-full rounded-full'
-                            />
+            <div className={PAGE_COLUMN_WRAPPER}>
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.2 }}
+                    className={cn(NARROW_COLUMN, 'px-6 py-4 sm:px-10 md:px-16 lg:px-0')}
+                >
+                    <div className='bg-primary/5 rounded-xl p-4'>
+                        <div className='mb-2 flex items-center justify-between text-sm'>
+                            <span className='text-primary/70'>Your exploration progress</span>
+                            <span className='font-medium'>
+                                <AnimatedCounter value={exploredCount} delay={0.2} duration={1} /> /{' '}
+                                <AnimatedCounter value={totalConcepts} delay={0.2} duration={1} />{' '}
+                                explored
+                            </span>
                         </div>
-                        <span className='text-success w-12 text-right font-medium'>
-                            <AnimatedCounter
-                                value={progressPercentage}
-                                delay={0.4}
-                                duration={1}
-                                formatValue={(v) => `${Math.round(v)}%`}
-                            />
-                        </span>
+                        <div className='mb-2 flex items-center gap-3'>
+                            <div className='bg-success h-3 flex-1 overflow-hidden rounded-full'>
+                                <motion.div
+                                    initial={{ width: 0 }}
+                                    animate={{ width: `${progressPercentage}%` }}
+                                    transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}
+                                    className='bg-success-muted h-full rounded-full'
+                                />
+                            </div>
+                            <span className='text-success w-12 text-right font-medium'>
+                                <AnimatedCounter
+                                    value={progressPercentage}
+                                    delay={0.4}
+                                    duration={1}
+                                    formatValue={(v) => `${Math.round(v)}%`}
+                                />
+                            </span>
+                        </div>
+                        <p className='text-primary/50 text-xs'>
+                            Concepts are marked as explored when you view their details
+                        </p>
                     </div>
-                    <p className='text-primary/50 text-xs'>
-                        Concepts are marked as explored when you view their details
-                    </p>
-                </div>
-            </motion.div>
+                </motion.div>
+            </div>
 
             {/* View Mode Toggle */}
-            <div className='mx-auto max-w-4xl px-6 py-3 sm:px-10 md:px-16 lg:px-20 xl:px-32'>
-                <div className='flex items-center justify-between gap-4'>
-                    <p className='text-primary/60 text-sm'>
-                        Showing {unexploredCount} unexplored concept
-                        {unexploredCount !== 1 ? 's' : ''}
-                    </p>
-                    <div className='bg-primary/5 flex rounded-lg p-1'>
-                        <button
-                            onClick={() => setViewMode('grid')}
-                            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-                                viewMode === 'grid'
-                                    ? 'bg-secondary text-white'
-                                    : 'text-primary/60 hover:text-primary'
-                            }`}
-                            aria-label='Grid view'
-                        >
-                            <FaTh className='h-4 w-4' />
-                        </button>
-                        <button
-                            onClick={() => setViewMode('list')}
-                            className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
-                                viewMode === 'list'
-                                    ? 'bg-secondary text-white'
-                                    : 'text-primary/60 hover:text-primary'
-                            }`}
-                            aria-label='List view'
-                        >
-                            <FaList className='h-4 w-4' />
-                        </button>
+            <div className={PAGE_COLUMN_WRAPPER}>
+                <div className={cn(NARROW_COLUMN, 'px-6 py-3 sm:px-10 md:px-16 lg:px-0')}>
+                    <div className='flex items-center justify-between gap-4'>
+                        <p className='text-primary/60 text-sm'>
+                            Showing {unexploredCount} unexplored concept
+                            {unexploredCount !== 1 ? 's' : ''}
+                        </p>
+                        <div className='bg-primary/5 flex rounded-lg p-1'>
+                            <button
+                                onClick={() => setViewMode('grid')}
+                                className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                                    viewMode === 'grid'
+                                        ? 'bg-secondary text-white'
+                                        : 'text-primary/60 hover:text-primary'
+                                }`}
+                                aria-label='Grid view'
+                            >
+                                <FaTh className='h-4 w-4' />
+                            </button>
+                            <button
+                                onClick={() => setViewMode('list')}
+                                className={`rounded-md px-3 py-1.5 text-sm transition-colors ${
+                                    viewMode === 'list'
+                                        ? 'bg-secondary text-white'
+                                        : 'text-primary/60 hover:text-primary'
+                                }`}
+                                aria-label='List view'
+                            >
+                                <FaList className='h-4 w-4' />
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
