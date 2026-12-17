@@ -19,6 +19,7 @@ import {
     FaCheckCircle
 } from 'react-icons/fa'
 import { cn } from '@/lib/utils'
+import { useRootFontScale } from '@/hooks/use-root-font-scale'
 import {
     buildPaletteResults,
     type PaletteItem,
@@ -30,7 +31,6 @@ import type { CommandPaletteProps } from '@/types/command-palette-props.intf'
 
 // Estimated row heights, for a root font size of 16px. The virtual list measures
 // each row that it renders: the estimates only place the rows not rendered yet.
-const ROOT_FONT_SIZE = 16
 const ITEM_ROW_HEIGHT = 64 // min-h-16
 const FIRST_HEADER_ROW_HEIGHT = 28 // py-1.5 (12px) + text-xs line (16px)
 const HEADER_ROW_GAP = 8 // gap between groups (mt-2 on each header but the first)
@@ -41,12 +41,6 @@ const OVERSCAN = 4
 const getRowHeight = (row: PaletteRow | undefined): number => {
     if (!row || row.kind === 'item') return ITEM_ROW_HEIGHT
     return row.isFirst ? FIRST_HEADER_ROW_HEIGHT : FIRST_HEADER_ROW_HEIGHT + HEADER_ROW_GAP
-}
-
-// The rows are sized in rem: the estimates follow the root font size
-const getRootFontScale = (): number => {
-    const size = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    return size > 0 ? size / ROOT_FONT_SIZE : 1
 }
 
 // The virtual list caches the measured size of a row by its key. The first header
@@ -96,7 +90,8 @@ const CommandPaletteDialog: React.FC<CommandPaletteProps> = ({
     // A new key function for each row list makes the virtualizer place the rows again.
     // A row keeps its measured size from one query to the next: the size cache is by key.
     const getItemKey = useCallback((index: number) => getRowKey(rows[index], index), [rows])
-    const [rootFontScale] = useState(getRootFontScale)
+    // The rows are sized in rem: the estimates follow the root font size
+    const rootFontScale = useRootFontScale()
     const estimateSize = useCallback(
         (index: number) => getRowHeight(rows[index]) * rootFontScale,
         [rows, rootFontScale]
