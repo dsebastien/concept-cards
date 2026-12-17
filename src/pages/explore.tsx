@@ -385,7 +385,9 @@ const ExplorePage: React.FC = () => {
     const selectedConcept = selectedConceptId ? conceptMap.get(selectedConceptId) || null : null
 
     return (
-        <div className='relative w-full overflow-hidden' style={{ height: 'calc(100vh - 64px)' }}>
+        // --sheet-max-h: the highest the bottom sheet of small screens can be (read by the sheet
+        // and by the controls panel). Under 600px the header is 4rem plus a 1px border.
+        <div className='relative h-[calc(100vh-64px)] w-full overflow-hidden [--sheet-max-h:45vh] max-sm:h-[calc(100vh-4rem-1px)]'>
             <MetaTags
                 title='Explore Graph - Concepts'
                 description='Explore the concept graph. Visualize connections between concepts, methods, and principles.'
@@ -393,17 +395,19 @@ const ExplorePage: React.FC = () => {
             />
 
             {/* Back to global view button when in local view.
-                Small screens: an icon in the top-right corner, above the zoom controls,
-                so that it does not cover the search field of the controls panel. */}
+                Under 704px (44rem): an icon in the top-right corner, above the zoom controls (left
+                of the side panel when it is open), so that it does not cover the controls panel.
+                From 704px: the centered label. */}
             {isLocalView && (
                 <button
                     onClick={handleBackToGlobal}
-                    className='bg-surface/90 text-primary/70 border-primary/10 hover:text-primary absolute top-2 right-2 z-20 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border text-xs font-medium shadow-lg backdrop-blur-sm transition-colors sm:top-3 sm:right-auto sm:left-1/2 sm:h-auto sm:w-auto sm:-translate-x-1/2 sm:px-3 sm:py-1.5'
+                    data-graph-top-control=''
+                    className={`bg-surface/90 text-primary/70 border-primary/10 hover:text-primary focus-visible:outline-secondary absolute top-2 right-2 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border text-xs font-medium shadow-lg backdrop-blur-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:h-8 sm:w-8 min-[44rem]:top-3 min-[44rem]:right-auto min-[44rem]:left-1/2 min-[44rem]:h-auto min-[44rem]:w-auto min-[44rem]:-translate-x-1/2 min-[44rem]:px-3 min-[44rem]:py-1.5 ${selectedConcept ? 'sm:right-[19rem]' : ''}`}
                     aria-label='Global View'
                     title='Global View'
                 >
-                    <FaGlobe className='h-3.5 w-3.5 sm:hidden' aria-hidden='true' />
-                    <span className='hidden sm:inline'>Global View</span>
+                    <FaGlobe className='h-3.5 w-3.5 min-[44rem]:hidden' aria-hidden='true' />
+                    <span className='hidden min-[44rem]:inline'>Global View</span>
                 </button>
             )}
 
@@ -456,6 +460,7 @@ const ExplorePage: React.FC = () => {
                 onClose={() => setSelectedConceptId(null)}
                 onExploreNeighbors={handleExploreNeighbors}
                 onNavigateToConcept={handleNavigateToConcept}
+                aboveSheet={<GraphZoomControls canvasRef={canvasRef} placement='above-sheet' />}
             />
         </div>
     )

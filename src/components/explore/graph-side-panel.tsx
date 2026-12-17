@@ -20,6 +20,8 @@ interface GraphSidePanelProps {
     onClose: () => void
     onExploreNeighbors: (conceptId: string) => void
     onNavigateToConcept: (conceptId: string) => void
+    // Shown just above the bottom sheet on small screens (the zoom controls)
+    aboveSheet?: React.ReactNode
 }
 
 const GraphSidePanel: React.FC<GraphSidePanelProps> = ({
@@ -29,7 +31,8 @@ const GraphSidePanel: React.FC<GraphSidePanelProps> = ({
     conceptMap,
     onClose,
     onExploreNeighbors,
-    onNavigateToConcept
+    onNavigateToConcept,
+    aboveSheet
 }) => {
     const navigate = useNavigate()
 
@@ -48,31 +51,34 @@ const GraphSidePanel: React.FC<GraphSidePanelProps> = ({
 
     return (
         <>
-            {/* Mobile: bottom sheet */}
-            <div
-                className='border-primary/10 bg-surface/95 absolute right-0 bottom-0 left-0 z-20 flex flex-col overflow-hidden rounded-t-2xl border-t shadow-2xl backdrop-blur-md sm:hidden'
-                style={{ maxHeight: '45vh' }}
-            >
-                {/* Drag handle */}
-                <div className='flex justify-center pt-2 pb-1'>
-                    <div className='bg-primary/20 h-1 w-8 rounded-full' />
+            {/* Mobile: bottom sheet. The wrapper does not clip, so that the content given in
+                aboveSheet (the zoom controls) can sit above the sheet and follow its real height.
+                The sheet height comes from --sheet-max-h, set on the page container. */}
+            <div className='absolute right-0 bottom-0 left-0 z-20 sm:hidden'>
+                {aboveSheet}
+                <div className='border-primary/10 bg-surface/95 flex max-h-[var(--sheet-max-h)] flex-col overflow-hidden rounded-t-2xl border-t shadow-2xl backdrop-blur-md'>
+                    {/* Drag handle */}
+                    <div className='flex justify-center pt-2 pb-1'>
+                        <div className='bg-primary/20 h-1 w-8 rounded-full' />
+                    </div>
+                    <PanelContent
+                        concept={concept}
+                        categoryColor={categoryColor}
+                        explored={explored}
+                        isExplored={isExplored}
+                        conceptMap={conceptMap}
+                        onClose={onClose}
+                        onExploreNeighbors={onExploreNeighbors}
+                        onNavigateToConcept={onNavigateToConcept}
+                        onCategoryClick={handleCategoryClick}
+                        onTagClick={handleTagClick}
+                    />
                 </div>
-                <PanelContent
-                    concept={concept}
-                    categoryColor={categoryColor}
-                    explored={explored}
-                    isExplored={isExplored}
-                    conceptMap={conceptMap}
-                    onClose={onClose}
-                    onExploreNeighbors={onExploreNeighbors}
-                    onNavigateToConcept={onNavigateToConcept}
-                    onCategoryClick={handleCategoryClick}
-                    onTagClick={handleTagClick}
-                />
             </div>
 
-            {/* Desktop: right panel */}
-            <div className='border-primary/10 bg-surface/95 absolute top-0 right-0 z-20 hidden h-full w-80 flex-col border-l shadow-2xl backdrop-blur-md sm:flex lg:w-96'>
+            {/* Desktop: right panel. Narrower under 768px, so that the zoom controls fit between
+                it and the controls panel (graph-zoom-controls.tsx) */}
+            <div className='border-primary/10 bg-surface/95 absolute top-0 right-0 z-20 hidden h-full w-72 flex-col border-l shadow-2xl backdrop-blur-md sm:flex min-[48rem]:max-lg:w-80 lg:w-96'>
                 <PanelContent
                     concept={concept}
                     categoryColor={categoryColor}
