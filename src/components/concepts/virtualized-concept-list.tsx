@@ -1,6 +1,7 @@
 import { useRef, useCallback, useMemo, memo, useState, useEffect } from 'react'
 import { useWindowVirtualizer } from '@tanstack/react-virtual'
 import ConceptCard from '@/components/concepts/concept-card'
+import { useRootFontScale } from '@/hooks/use-root-font-scale'
 import type { VirtualizedConceptListProps } from '@/types/virtualized-concept-list-props.intf'
 import type { Concept } from '@/types/concept.intf'
 
@@ -14,18 +15,11 @@ const CARD_HEIGHT_DESKTOP = 256 // >= 768px (320px reduced by 20%)
 // Using consistent 32px gap across all breakpoints for simplicity
 const ROW_SPACING = 32 // 2rem spacing between rows (matches pb-8)
 
-// List mode heights at a 16px root font. List cards are sized in rem, so the estimate scales with
-// the root font size, and each list row is measured once rendered (see measureElement below)
+// List mode heights at a 16px root font. List cards are sized in rem, so the list estimate
+// is scaled by the root font scale (and rounded up to whole pixels)
 const CARD_HEIGHT_LIST_DESKTOP = 92
 const CARD_HEIGHT_LIST_MOBILE = 120
 const LIST_SPACING = 12 // pb-3 = 0.75rem
-
-// Root font size relative to the 16px default (1 when the user keeps the default)
-const getRemScale = (): number => {
-    if (typeof document === 'undefined') return 1
-    const size = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    return Number.isFinite(size) && size > 0 ? size / 16 : 1
-}
 
 const OVERSCAN = 5
 
@@ -68,6 +62,9 @@ const VirtualizedConceptList: React.FC<VirtualizedConceptListProps> = memo(
             return () => resizeObserver.disconnect()
         }, [])
 
+        // Root font size / 16: the list cards grow with it
+        const rootFontScale = useRootFontScale()
+
         // Calculate columns based on container width
         const columnCount = viewMode === 'grid' ? getColumnCount(containerWidth) : 1
 
@@ -96,11 +93,10 @@ const VirtualizedConceptList: React.FC<VirtualizedConceptListProps> = memo(
 
             // List view
             const isMobile = containerWidth < 640
-            return (
-                ((isMobile ? CARD_HEIGHT_LIST_MOBILE : CARD_HEIGHT_LIST_DESKTOP) + LIST_SPACING) *
-                getRemScale()
-            )
-        }, [viewMode, containerWidth])
+            const base =
+                (isMobile ? CARD_HEIGHT_LIST_MOBILE : CARD_HEIGHT_LIST_DESKTOP) + LIST_SPACING
+            return Math.ceil(base * rootFontScale)
+        }, [viewMode, containerWidth, rootFontScale])
 
         // Use window virtualizer for single scroll context
         const virtualizer = useWindowVirtualizer({
@@ -118,10 +114,10 @@ const VirtualizedConceptList: React.FC<VirtualizedConceptListProps> = memo(
             }
         }, [virtualizer])
 
-        // Remeasure when viewMode, columnCount, or containerWidth changes
+        // Remeasure when viewMode, columnCount, containerWidth or the root font size changes
         useEffect(() => {
             virtualizer.measure()
-        }, [viewMode, columnCount, containerWidth, virtualizer])
+        }, [viewMode, columnCount, containerWidth, rootFontScale, virtualizer])
 
         const virtualItems = virtualizer.getVirtualItems()
 
@@ -179,24 +175,18 @@ const VirtualizedConceptList: React.FC<VirtualizedConceptListProps> = memo(
         const totalSize = virtualizer.getTotalSize()
 
         if (viewMode === 'list') {
-            const listRowMinHeight = estimateSize()
             return (
                 <div ref={listRef} className='relative w-full' style={{ height: `${totalSize}px` }}>
                     {virtualItems.map((virtualRow) => {
                         const concept = concepts[virtualRow.index]
                         if (!concept) return null
 
-                        // The row takes the height of its card and is measured: a card that grows
-                        // (larger root font) pushes the next rows down instead of covering them
                         return (
                             <div
                                 key={concept.id}
-                                ref={virtualizer.measureElement}
-                                data-index={virtualRow.index}
                                 className='absolute top-0 left-0 w-full'
                                 style={{
-                                    // The estimate stays the minimum: rows keep their usual spacing
-                                    minHeight: `${listRowMinHeight}px`,
+                                    height: `${virtualRow.size}px`,
                                     transform: `translateY(${virtualRow.start - virtualizer.options.scrollMargin}px)`
                                 }}
                             >
