@@ -160,7 +160,7 @@ const TagsPage: React.FC = () => {
         <AnimatedPage>
             {/* Header */}
             <Section className='pt-16 pb-8 sm:pt-24 sm:pb-12'>
-                <AnimatedHero className='mx-auto max-w-4xl'>
+                <AnimatedHero className='max-w-4xl'>
                     <Link
                         to='/'
                         className='text-primary/70 hover:text-secondary mb-6 inline-flex cursor-pointer items-center gap-2 text-sm transition-colors'

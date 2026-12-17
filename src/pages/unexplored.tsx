@@ -8,6 +8,8 @@ import VirtualizedConceptList from '@/components/concepts/virtualized-concept-li
 import ConceptDetailModal from '@/components/concepts/concept-detail-modal'
 import { conceptsData } from '@/data'
 import { useExploredConcepts } from '@/hooks/use-explored-concepts'
+import { cn } from '@/lib/utils'
+import { PAGE_CONTAINER_WIDTH, PAGE_GUTTER_DESKTOP } from '@/components/layout/page-container'
 import type { Concept } from '@/types/concept'
 
 const UnexploredPage: React.FC = () => {
@@ -170,29 +172,31 @@ const UnexploredPage: React.FC = () => {
 
     return (
         <AnimatedPage>
-            {/* Header */}
-            <AnimatedHero className='mx-auto max-w-4xl px-6 pt-8 pb-4 sm:px-10 sm:pt-12 md:px-16 lg:px-20 xl:px-32'>
-                <Link
-                    to='/'
-                    className='text-primary/70 hover:text-secondary mb-4 inline-flex items-center gap-2 text-sm transition-colors'
-                >
-                    <FaArrowLeft className='h-3 w-3' />
-                    Back to Concepts
-                </Link>
-                <div className='flex items-center gap-4'>
-                    <div className='flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10'>
-                        <FaCompass className='h-7 w-7 text-emerald-400' />
+            {/* Header - from lg, its left edge is the left edge of the grid */}
+            <div className={cn(PAGE_CONTAINER_WIDTH, PAGE_GUTTER_DESKTOP)}>
+                <AnimatedHero className='mx-auto max-w-4xl px-6 pt-8 pb-4 sm:px-10 sm:pt-12 md:px-16 lg:mx-0 lg:px-0'>
+                    <Link
+                        to='/'
+                        className='text-primary/70 hover:text-secondary mb-4 inline-flex items-center gap-2 text-sm transition-colors'
+                    >
+                        <FaArrowLeft className='h-3 w-3' />
+                        Back to Concepts
+                    </Link>
+                    <div className='flex items-center gap-4'>
+                        <div className='flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10'>
+                            <FaCompass className='h-7 w-7 text-emerald-400' />
+                        </div>
+                        <div>
+                            <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
+                                Unexplored Concepts
+                            </h1>
+                            <p className='text-primary/70 mt-1'>
+                                {unexploredCount} concepts waiting to be discovered
+                            </p>
+                        </div>
                     </div>
-                    <div>
-                        <h1 className='text-3xl font-bold tracking-tight sm:text-4xl'>
-                            Unexplored Concepts
-                        </h1>
-                        <p className='text-primary/70 mt-1'>
-                            {unexploredCount} concepts waiting to be discovered
-                        </p>
-                    </div>
-                </div>
-            </AnimatedHero>
+                </AnimatedHero>
+            </div>
 
             {/* Progress */}
             <motion.div
